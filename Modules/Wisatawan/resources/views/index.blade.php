@@ -1,1 +1,0 @@
-@extends('layouts.app') @section('content')<div class="card p-5"><h1>Dashboard</h1><p>Halo, {{ auth()->user()->name }}.</p><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-outline-secondary">Keluar</button></form></div>@endsection

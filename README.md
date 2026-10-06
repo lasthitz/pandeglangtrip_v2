@@ -1,59 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PandeglangTrip
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 12 tourism booking app with Breeze authentication, nwidart HMVC modules, Blade, Bootstrap 5, Bootstrap Icons, and Vite. Built directly in this project root.
 
-## About Laravel
+## Run locally
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Start MySQL in XAMPP. The app uses **only** the existing MySQL/MariaDB database `pandeglangtrip_v2`; the local configuration uses `127.0.0.1:3306`, user `root`, and an empty password. Adjust the MySQL credentials in `.env` if needed, keeping the database name unchanged.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Dependencies and the application key are already configured. Start the application:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```powershell
+php artisan serve
+```
 
-## Learning Laravel
+Open [PandeglangTrip](http://127.0.0.1:8000). The compiled assets are ready. For frontend development, run this in a second terminal:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```powershell
+npm run dev
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+To rebuild assets:
 
-## Laravel Sponsors
+```powershell
+npm run build
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Demo accounts
 
-### Premium Partners
+| Role | Email | Password |
+| --- | --- | --- |
+| wisatawan | wisatawan@example.com | password |
+| pengelola | pengelola@example.com | password |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Registration has separate wisatawan and pengelola forms. Pengelola accounts activate immediately. There are exactly two roles.
 
-## Contributing
+## Demo flow
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Log in as wisatawan; open a destination or tour.
+2. Select an available schedule and participant count.
+3. Submit the booking. It starts PENDING with an UNPAID payment; quota is unchanged.
+4. Select QRIS, DANA, OVO, GOPAY, or TRANSFER BANK and click **Konfirmasi Pembayaran**.
+5. Booking and payment become PAID, paid_at is filled, and schedule quota decreases atomically.
+6. Open booking history/detail and add or update a review.
+7. Log in as pengelola to manage products/schedules and inspect transactions/reports.
 
-## Code of Conduct
+Payment is a local simulation and does not transfer money. Pending bookings do not reserve seats. Quota is rechecked when payment is confirmed, so a pending booking can become unpayable if another booking takes the remaining seats. Pending bookings can be cancelled without changing stock.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Data and validation
 
-## Security Vulnerabilities
+- Product master records have no stock; schedules hold quota and remaining_quota.
+- Payment, booking, and schedule updates use one transaction with MySQL row locks.
+- Schedule quota edits preserve sold seats. Dates/times cannot change once a schedule has bookings.
+- Products and schedules with bookings cannot be deleted; deactivate them instead.
+- All management, dashboard, transaction, and report queries scope by owner_id.
+- Booking details, payments, and reviews belong to the authenticated wisatawan.
+- Reviews require a paid booking, and a unique database key permits one review per user/product.
+- Reports filter by **booking creation date** (inclusive) and count revenue only from PAID bookings. Best sellers rank paid participant quantities.
+- Product images upload to storage/app/public/products. Run `php artisan storage:link` if the public link is absent. Missing images fall back to local SVGs under public/images/placeholders.
+- Password reset emails use Laravel's local log mailer; see storage/logs/laravel.log.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Modules
 
-## License
+Public, Auth, Wisatawan, Pengelola, Destinations, Tours, Bookings, Payments, Reviews, Reports. Module controllers/routes/views implement the features; related Eloquent models live in app/Models. Shared layouts live in resources/views/layouts. Bootstrap assets and icon fonts are bundled locally.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Verification
+
+```powershell
+php artisan route:list
+php artisan migrate:fresh --seed
+php artisan test
+npm run build
+```
+
+**migrate:fresh and the test suite rebuild the tables in pandeglangtrip_v2.** This is the designated local demo database. Tests enforce that exact database and never use SQLite or a separate test database. Tests seed local fixtures and normally roll back scenario data. Re-run `php artisan migrate:fresh --seed` to restore a clean demo.
+
+If PHP ZIP is disabled during Composer installation, enable the existing extension for the command: `php -d extension=zip C:\Users\Fadhil\composer\composer.phar install`. No PHP configuration file changes are needed.
+
+## Milestone commits
+
+T1 setup; T2 database; T3 public pages; T4 owner management; T5 booking; T6 payment; T7 history/reviews; T8 transactions/reports; T9 final polish/verification. Each milestone is committed locally using the exact task-file message.

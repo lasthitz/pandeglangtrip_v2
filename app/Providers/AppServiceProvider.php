@@ -1,15 +1,25 @@
 <?php
+
 namespace App\Providers;
-use Illuminate\Support\ServiceProvider;
+
+use App\Models\DestinationTicket;
+use App\Models\DestinationTicketSchedule;
+use App\Models\TourPackage;
+use App\Models\TourSchedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
-class AppServiceProvider extends ServiceProvider {
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
     public function register(): void {}
-    public function boot(): void {
-        if(config('database.default')!=='mysql' || config('database.connections.mysql.database')!=='pandeglangtrip_v2') {
+
+    public function boot(): void
+    {
+        if (config('database.default') !== 'mysql' || config('database.connections.mysql.database') !== 'pandeglangtrip_v2') {
             throw new \RuntimeException('PandeglangTrip requires MySQL database pandeglangtrip_v2.');
         }
-        Relation::enforceMorphMap(['destination'=>\App\Models\DestinationTicket::class,'tour'=>\App\Models\TourPackage::class,'destination_schedule'=>\App\Models\DestinationTicketSchedule::class,'tour_schedule'=>\App\Models\TourSchedule::class]);
+        Relation::enforceMorphMap(['destination' => DestinationTicket::class, 'tour' => TourPackage::class, 'destination_schedule' => DestinationTicketSchedule::class, 'tour_schedule' => TourSchedule::class]);
         Paginator::useBootstrapFive();
     }
 }

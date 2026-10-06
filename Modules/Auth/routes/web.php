@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\AuthenticatedSessionController;
 use Modules\Auth\Http\Controllers\ConfirmablePasswordController;
 use Modules\Auth\Http\Controllers\EmailVerificationNotificationController;
@@ -9,7 +10,6 @@ use Modules\Auth\Http\Controllers\PasswordController;
 use Modules\Auth\Http\Controllers\PasswordResetLinkController;
 use Modules\Auth\Http\Controllers\RegisteredUserController;
 use Modules\Auth\Http\Controllers\VerifyEmailController;
-use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
@@ -59,6 +59,6 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-Route::get('/register/pengelola', [RegisteredUserController::class,'create'])->name('register.pengelola');
-Route::post('/register/pengelola', [RegisteredUserController::class,'store']);
+    Route::get('/register/pengelola', [RegisteredUserController::class, 'create'])->name('register.pengelola');
+    Route::post('/register/pengelola', [RegisteredUserController::class, 'store']);
 });
