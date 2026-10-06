@@ -1,0 +1,12 @@
+{
+    "Public": true,
+    "Auth": true,
+    "Wisatawan": true,
+    "Pengelola": true,
+    "Destinations": true,
+    "Tours": true,
+    "Bookings": true,
+    "Payments": true,
+    "Reviews": true,
+    "Reports": true
+}

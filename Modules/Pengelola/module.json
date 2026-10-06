@@ -1,0 +1,11 @@
+{
+    "name": "Pengelola",
+    "alias": "pengelola",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Pengelola\\Providers\\PengelolaServiceProvider"
+    ],
+    "files": []
+}

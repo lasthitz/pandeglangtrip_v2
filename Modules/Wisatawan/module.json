@@ -1,0 +1,11 @@
+{
+    "name": "Wisatawan",
+    "alias": "wisatawan",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Wisatawan\\Providers\\WisatawanServiceProvider"
+    ],
+    "files": []
+}

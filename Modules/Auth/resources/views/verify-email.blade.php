@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<div class="auth-shell card p-5"><h1 class="h3">Verifikasi email</h1><form method="POST" action="{{ route('verification.send') }}">@csrf<button class="btn btn-primary">Kirim ulang email</button></form></div>@endsection

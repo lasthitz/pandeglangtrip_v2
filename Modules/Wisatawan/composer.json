@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/wisatawan",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Wisatawan\\": "app/",
+            "Modules\\Wisatawan\\Database\\Factories\\": "database/factories/",
+            "Modules\\Wisatawan\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Wisatawan\\Tests\\": "tests/"
+        }
+    }
+}

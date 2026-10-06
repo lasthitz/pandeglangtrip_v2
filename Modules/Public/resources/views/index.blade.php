@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<div class="card p-5"><h1>Jelajahi Pandeglang.</h1><p>Destinasi pilihan dan pengalaman lokal dalam satu perjalanan.</p><a href="{{ route('register') }}">Mulai perjalanan</a></div>@endsection
