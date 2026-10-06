@@ -1,0 +1,1 @@
+<span class="badge {{ $status==='PAID' ? 'text-bg-success' : ($status==='CANCELLED' || $status==='FAILED' ? 'text-bg-secondary' : 'text-bg-warning') }}">{{ ['PAID'=>'Dibayar','PENDING'=>'Menunggu','UNPAID'=>'Belum dibayar','CANCELLED'=>'Dibatalkan','FAILED'=>'Gagal'][$status] ?? $status }}</span>

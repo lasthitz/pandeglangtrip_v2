@@ -1,3 +1,4 @@
 <?php
 use Illuminate\Support\Facades\Route;
-Route::view('/pengelola/dashboard','pengelola::index')->middleware(['auth','role:pengelola'])->name('pengelola.dashboard');
+use Modules\Pengelola\Http\Controllers\DashboardController;
+Route::get('/pengelola/dashboard',DashboardController::class)->middleware(['auth','role:pengelola'])->name('pengelola.dashboard');
