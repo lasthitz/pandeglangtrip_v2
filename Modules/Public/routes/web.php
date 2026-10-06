@@ -1,3 +1,4 @@
 <?php
 use Illuminate\Support\Facades\Route;
-Route::view('/', 'public::index')->name('home');
+use Modules\Public\Http\Controllers\HomeController;
+Route::get('/',HomeController::class)->name('home');
