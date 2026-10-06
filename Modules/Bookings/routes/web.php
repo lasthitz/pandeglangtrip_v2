@@ -8,3 +8,4 @@ Route::middleware(['auth','role:wisatawan'])->group(function(){
     Route::get('/bookings/{booking}',[HistoryController::class,'show'])->whereNumber('booking')->name('bookings.show');
     Route::post('/bookings/{booking}/cancel',[HistoryController::class,'cancel'])->whereNumber('booking')->name('bookings.cancel');
 });
+Route::get('/pengelola/transactions',[\Modules\Bookings\Http\Controllers\TransactionController::class,'index'])->middleware(['auth','role:pengelola'])->name('pengelola.transactions.index');
