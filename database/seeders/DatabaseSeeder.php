@@ -32,5 +32,7 @@ class DatabaseSeeder extends Seeder
                 $product->schedules()->updateOrCreate(['start_date' => today()->addDays($days)->toDateString()], ['end_date' => today()->addDays($days + ($data['price'] == 750000 ? 1 : 0))->toDateString(), 'departure_time' => '07:00', 'quota' => 20, 'remaining_quota' => 20, 'is_active' => true]);
             }
         }
+
+        $this->call(TravelImageSeeder::class);
     }
 }

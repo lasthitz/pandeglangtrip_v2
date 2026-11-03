@@ -20,7 +20,7 @@ class PublicPagesTest extends TestCase
         foreach ([DestinationTicket::class => 'destinations', TourPackage::class => 'tours'] as $model => $kind) {
             $product = $model::firstOrFail();
             $this->get('/'.$kind.'/'.$product->id)->assertOk()->assertSee($product->name)->assertSee('Masuk untuk memesan');
-            $this->assertStringContainsString('/images/placeholders/', $product->image_url);
+            $this->assertStringContainsString('/images/photos/', $product->image_url);
             $product->update(['image_path' => 'missing.jpg']);
             $this->assertStringContainsString('/images/placeholders/', $product->fresh()->image_url);
             $product->update(['is_active' => false]);

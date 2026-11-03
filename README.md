@@ -78,3 +78,9 @@ If PHP ZIP is disabled during Composer installation, enable the existing extensi
 ## Milestone commits
 
 T1 setup; T2 database; T3 public pages; T4 owner management; T5 booking; T6 payment; T7 history/reviews; T8 transactions/reports; T9 final polish/verification. Each milestone is committed locally using the exact task-file message.
+
+## Local travel photography
+
+The hero and four demo products use optimized, locally bundled WebP photographs under public/images/photos. Photographer credits, original source pages, licenses, and adaptation details are in public/images/photos/CREDITS.md and on the footer-linked /photo-credits page. The original SVGs remain as missing-image fallbacks.
+
+Run php artisan db:seed --class=TravelImageSeeder to assign only the demo products' photo paths when no uploaded photo is set. This does not reset users, bookings, payments, schedules, or quotas. DatabaseSeeder also calls this image seeder for a future fresh demo installation.
