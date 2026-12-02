@@ -9,7 +9,7 @@ class DestinationTicket extends Model
 {
     use HasTravelImage;
 
-    protected $fillable = ['owner_id', 'name', 'description', 'location', 'price', 'image_path', 'is_active'];
+    protected $fillable = ['owner_id', 'name', 'description', 'location', 'category', 'features', 'price', 'image_path', 'is_active'];
 
     protected function casts(): array
     {

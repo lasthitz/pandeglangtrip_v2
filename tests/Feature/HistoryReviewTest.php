@@ -25,7 +25,10 @@ class HistoryReviewTest extends TestCase
         foreach ([DestinationTicket::firstOrFail(), TourPackage::firstOrFail()] as $product) {
             $booking = $this->book($product);
             $this->actingAs($booking->user);
-            $this->get('/dashboard')->assertOk();
+            $this->get('/dashboard')->assertOk()
+                ->assertSee('Pesanan Saya')
+                ->assertSee('Riwayat Pemesanan')
+                ->assertSee(route('bookings.index'));
             $this->get('/bookings')->assertOk()->assertSee($booking->booking_code);
             $this->get(route('bookings.show', $booking))->assertOk()->assertDontSee('Simpan ulasan');
             $this->post(route('reviews.store', $booking), ['rating' => 5, 'comment' => 'Lovely'])->assertForbidden();
@@ -74,5 +77,28 @@ class HistoryReviewTest extends TestCase
         $this->get('/bookings')->assertForbidden();
         $this->get(route('bookings.show', $booking))->assertForbidden();
         $this->post(route('reviews.store', $booking), ['rating' => 5])->assertForbidden();
+    }
+
+    public function test_paid_booking_generates_downloadable_pdf_ticket_and_model_helpers(): void
+    {
+        $booking = $this->book(DestinationTicket::firstOrFail());
+        $this->assertTrue($booking->canBeCancelled());
+        $this->assertFalse($booking->payment->isPaid());
+
+        $this->actingAs($booking->user);
+        $this->get(route('bookings.ticket.pdf', $booking))->assertNotFound();
+
+        app(PaymentService::class)->confirm($booking->user, $booking, 'QRIS');
+        $booking->refresh();
+
+        $this->assertFalse($booking->canBeCancelled());
+        $this->assertTrue($booking->payment->isPaid());
+
+        $response = $this->get(route('bookings.ticket.pdf', $booking))->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('Content-Type'));
+        $content = $response->getContent();
+        $this->assertStringStartsWith('%PDF-1.4', $content);
+        $this->assertStringContainsString($booking->booking_code, $content);
+        $this->assertStringContainsString('TERBAYAR', $content);
     }
 }

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -16,13 +18,26 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_new_users_can_register_then_login_with_their_credentials(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+        ]);
+
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+
+        $this->assertGuest();
+        $this->assertSame('wisatawan', $user->role);
+        $this->assertTrue(Hash::check('password', $user->password));
+        $response->assertRedirect(route('login', absolute: false));
+        $response->assertSessionHas('status', 'Akun berhasil dibuat. Silakan masuk.');
+
+        $response = $this->post('/login', [
+            'email' => 'Test@Example.com',
+            'password' => 'password',
         ]);
 
         $this->assertAuthenticated();

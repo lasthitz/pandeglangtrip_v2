@@ -22,7 +22,9 @@ abstract class ProductManagementController extends Controller
     protected function data(Request $request): array
     {
         $rules = ['name' => 'required|string|max:255', 'description' => 'required|string|max:10000', 'price' => 'required|numeric|min:0.01|max:10000000', 'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096', 'is_active' => 'required|boolean'];
-        $rules += $this->kind === 'destinations' ? ['location' => 'required|string|max:255'] : ['duration' => 'required|string|max:255', 'guide_name' => 'required|string|max:255', 'itinerary' => 'required|string|max:20000'];
+        $rules += $this->kind === 'destinations'
+            ? ['location' => 'required|string|max:255', 'category' => 'required|string|max:100', 'features' => 'nullable|string|max:2000']
+            : ['duration' => 'required|string|max:255', 'guide_name' => 'required|string|max:255', 'itinerary' => 'required|string|max:20000'];
         $data = $request->validate($rules);
         unset($data['image']);
 

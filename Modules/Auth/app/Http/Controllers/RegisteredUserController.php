@@ -35,9 +35,14 @@ class RegisteredUserController extends Controller
             return $user;
         });
         event(new Registered($user));
+
+        if (! $pengelola) {
+            return redirect()->route('login')->with('status', 'Akun berhasil dibuat. Silakan masuk.');
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route($pengelola ? 'pengelola.dashboard' : 'dashboard');
+        return redirect()->route('pengelola.dashboard');
     }
 }

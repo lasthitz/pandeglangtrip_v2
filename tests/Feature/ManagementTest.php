@@ -22,7 +22,7 @@ class ManagementTest extends TestCase
             $base = '/pengelola/'.$kind;
             $this->get($base)->assertOk();
             $this->get($base.'/create')->assertOk();
-            $data = ['name' => 'Test '.$kind, 'description' => 'Test description', 'price' => 10000, 'location' => 'Pandeglang', 'duration' => '1 hari', 'guide_name' => 'Guide', 'itinerary' => 'Visit the coast', 'is_active' => 1, 'owner_id' => 9999];
+            $data = ['name' => 'Test '.$kind, 'description' => 'Test description', 'category' => 'Pantai', 'features' => 'pasir putih berenang', 'price' => 10000, 'location' => 'Pandeglang', 'duration' => '1 hari', 'guide_name' => 'Guide', 'itinerary' => 'Visit the coast', 'is_active' => 1, 'owner_id' => 9999];
             $this->post($base, $data)->assertSessionHasNoErrors()->assertRedirect($base);
             $product = $model::where('name', $data['name'])->firstOrFail();
             $this->assertEquals($owner->id, $product->owner_id);

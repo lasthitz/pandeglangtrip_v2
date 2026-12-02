@@ -34,6 +34,11 @@ class Booking extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function canBeCancelled(): bool
+    {
+        return $this->status === 'PENDING';
+    }
+
     public function scopeForOwner(Builder $query, int $ownerId): Builder
     {
         return $query->whereHasMorph('bookable', [DestinationTicket::class, TourPackage::class], fn (Builder $product) => $product->where('owner_id', $ownerId));

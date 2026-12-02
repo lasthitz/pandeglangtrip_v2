@@ -19,4 +19,9 @@ class Payment extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    public function isPaid(): bool
+    {
+        return $this->status === 'PAID';
+    }
 }

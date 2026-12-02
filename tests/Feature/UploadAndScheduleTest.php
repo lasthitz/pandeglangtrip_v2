@@ -20,7 +20,7 @@ class UploadAndScheduleTest extends TestCase
         Storage::fake('public');
         $owner = User::where('role', 'pengelola')->firstOrFail();
         $this->actingAs($owner);
-        $data = ['name' => 'Uploaded destination', 'description' => 'Local image', 'price' => 10000, 'location' => 'Carita', 'is_active' => 1];
+        $data = ['name' => 'Uploaded destination', 'description' => 'Local image', 'category' => 'Pantai', 'features' => 'berenang pasir', 'price' => 10000, 'location' => 'Carita', 'is_active' => 1];
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQ4kAAAAASUVORK5CYII=');
         $this->post('/pengelola/destinations', $data + ['image' => UploadedFile::fake()->createWithContent('beach.png', $png)])->assertSessionHasNoErrors();
         $product = DestinationTicket::where('name', $data['name'])->firstOrFail();

@@ -43,4 +43,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Review::class);
     }
+
+    public function isWisatawan(): bool
+    {
+        return $this->role === 'wisatawan';
+    }
+
+    public function isPengelola(): bool
+    {
+        return $this->role === 'pengelola';
+    }
 }

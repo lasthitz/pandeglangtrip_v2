@@ -15,8 +15,8 @@ class DatabaseSeeder extends Seeder
         $owner = User::updateOrCreate(['email' => 'pengelola@example.com'], ['name' => 'Raka Pengelola', 'password' => 'password', 'role' => 'pengelola', 'phone' => '081298765432']);
         $owner->pengelolaProfile()->updateOrCreate(['user_id' => $owner->id], ['business_name' => 'Pandeglang Local Adventures', 'phone' => '081298765432', 'address' => 'Pandeglang, Banten', 'description' => 'Pengalaman alam dan budaya bersama masyarakat lokal.']);
         foreach ([
-            ['name' => 'Pantai Carita', 'location' => 'Carita, Pandeglang', 'price' => 25000, 'description' => 'Nikmati pasir hangat, angin laut, dan panorama Selat Sunda. Tempat sempurna untuk bersantai bersama keluarga.'],
-            ['name' => 'Curug Putri', 'location' => 'Mandalawangi, Pandeglang', 'price' => 35000, 'description' => 'Jelajahi jalur hijau menuju air terjun dan tebing alami yang memukau. Rasakan segarnya alam Pandeglang.'],
+            ['name' => 'Pantai Carita', 'location' => 'Carita, Pandeglang', 'category' => 'Pantai', 'features' => 'berenang snorkeling keluarga pasir pantai matahari terbenam', 'price' => 25000, 'description' => 'Nikmati pasir hangat, angin laut, dan panorama Selat Sunda. Tempat sempurna untuk bersantai bersama keluarga.'],
+            ['name' => 'Curug Putri', 'location' => 'Mandalawangi, Pandeglang', 'category' => 'Alam', 'features' => 'air terjun trekking fotografi petualangan alam', 'price' => 35000, 'description' => 'Jelajahi jalur hijau menuju air terjun dan tebing alami yang memukau. Rasakan segarnya alam Pandeglang.'],
         ] as $data) {
             $product = DestinationTicket::updateOrCreate(['owner_id' => $owner->id, 'name' => $data['name']], $data + ['is_active' => true]);
             foreach ([1, 3, 7, 14] as $days) {

@@ -22,11 +22,14 @@ class DatabaseTest extends TestCase
 
     public function test_registration_roles_are_server_assigned(): void
     {
-        $this->post('/register', ['name' => 'Traveler', 'email' => 'new@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'pengelola'])->assertRedirect('/dashboard');
-        $this->assertDatabaseHas('users', ['email' => 'new@example.com', 'role' => 'wisatawan']);
-        $this->post('/logout');
+        $this->post('/register', ['name' => 'Traveler', 'email' => 'new@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'pengelola'])->assertRedirect('/login');
+        $traveler = User::where('email', 'new@example.com')->firstOrFail();
+        $this->assertTrue($traveler->isWisatawan());
+        $this->assertFalse($traveler->isPengelola());
+        $this->assertGuest();
         $this->post('/register/pengelola', ['name' => 'Owner', 'business_name' => 'Local Trips', 'email' => 'owner-new@example.com', 'password' => 'password', 'password_confirmation' => 'password'])->assertRedirect('/pengelola/dashboard');
         $owner = User::where('email', 'owner-new@example.com')->firstOrFail();
+        $this->assertTrue($owner->isPengelola());
         $this->assertSame('Local Trips', $owner->pengelolaProfile->business_name);
         $this->get('/dashboard')->assertForbidden();
         $this->get('/pengelola/dashboard')->assertOk();

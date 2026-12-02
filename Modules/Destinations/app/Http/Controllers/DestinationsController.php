@@ -4,19 +4,47 @@ namespace Modules\Destinations\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\DestinationTicket;
+use App\Services\ContentBasedRecommender;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class DestinationsController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ContentBasedRecommender $recommender)
     {
-        $data = $request->validate(['q' => 'nullable|string|max:100']);
-        $products = DestinationTicket::active()->when($data['q'] ?? null, fn ($q, $search) => $q->where(function ($q) use ($search) {
-            $q->where('name', 'like', '%'.$search.'%')->orWhere('description', 'like', '%'.$search.'%');
-        }))
-            ->withAvg('reviews', 'rating')->withSum(['schedules as available_quota' => fn ($q) => $q->available()], 'remaining_quota')->latest()->paginate(9)->withQueryString();
+        $data = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'interests' => 'nullable|array|max:9',
+            'interests.*' => 'string|in:Pantai,Alam,Petualangan,Budaya,Sejarah,Snorkeling,Keluarga,Trekking,Kuliner',
+        ]);
+        $selectedInterests = $data['interests'] ?? [];
+        $hasPreferences = filled($data['q'] ?? null) || $selectedInterests !== [];
+        $destinations = DestinationTicket::active()
+            ->withAvg('reviews', 'rating')
+            ->withSum(['schedules as available_quota' => fn ($query) => $query->available()], 'remaining_quota')
+            ->when(! $hasPreferences, fn ($query) => $query->latest())
+            ->get();
 
-        return view('public::catalog', compact('products') + ['kind' => 'destinations']);
+        if ($hasPreferences) {
+            $ranked = $recommender->rank($destinations, $data['q'] ?? '', $selectedInterests);
+        } else {
+            $ranked = $destinations;
+        }
+
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $products = new LengthAwarePaginator(
+            $ranked->forPage($page, 9)->values(),
+            $ranked->count(),
+            9,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()],
+        );
+
+        return view('public::catalog', compact('products') + [
+            'kind' => 'destinations',
+            'hasPreferences' => $hasPreferences,
+            'selectedInterests' => $selectedInterests,
+        ]);
     }
 
     public function show(DestinationTicket $product)

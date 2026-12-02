@@ -45,6 +45,18 @@ Registration has separate wisatawan and pengelola forms. Pengelola accounts acti
 
 Payment is a local simulation and does not transfer money. Pending bookings do not reserve seats. Quota is rechecked when payment is confirmed, so a pending booking can become unpayable if another booking takes the remaining seats. Pending bookings can be cancelled without changing stock.
 
+### Uji manual enam modul wisatawan
+
+1. Daftar sebagai wisatawan atau masuk memakai akun demo.
+2. Buka **Destinasi**, cari `berenang`, `air terjun`, atau `murah`, lalu periksa urutan, skor kecocokan, dan alasan pada setiap kartu. Kata berimbuhan diproses dengan Sastrawi; tingkat harga dihitung relatif terhadap katalog destinasi aktif. Pastikan data kategori, deskripsi, dan aktivitas/fasilitas destinasi terisi agar rekomendasi informatif.
+3. Buka detail destinasi, pilih jadwal dan jumlah tiket. Estimasi total pada halaman berubah saat jumlah diubah; nilai akhir tetap dihitung ulang oleh server saat pemesanan disimpan.
+4. Ulangi alur dari katalog **Paket wisata** untuk memesan tur.
+5. Pada halaman pembayaran, pilih metode dan tekan **Konfirmasi Pembayaran**. Status akan berubah menjadi PAID sebagai simulasi lokal; tidak ada gateway eksternal atau transfer uang sungguhan.
+6. Buka **Pemesanan saya** untuk memeriksa status, detail, dan E-Ticket. E-Ticket hanya tersedia setelah pembayaran simulasi berhasil dan dapat dicetak/disimpan menjadi PDF melalui peramban.
+7. Untuk membatalkan, gunakan pesanan yang masih PENDING. Pembatalan setelah pembayaran belum didukung karena kebijakan pengembalian dana/gateway belum ditetapkan.
+
+Hindari `php artisan migrate:fresh --seed` pada basis data yang menyimpan data penting karena perintah itu menghapus dan membuat ulang seluruh tabel. Gunakan basis data uji terpisah bila menjalankan rangkaian pengujian otomatis.
+
 ## Data and validation
 
 - Product master records have no stock; schedules hold quota and remaining_quota.
