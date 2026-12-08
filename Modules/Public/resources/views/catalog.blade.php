@@ -12,7 +12,7 @@
             <label class="visually-hidden" for="search">Cari perjalanan</label>
             <input class="form-control" id="search" name="q" placeholder="Cari nama, lokasi, aktivitas, atau suasana…" value="{{ request('q') }}" maxlength="100">
         </div>
-        <div class="col-md-3"><button class="btn btn-primary w-100 py-3"><i class="bi bi-search me-2"></i>{{ $kind==='destinations' ? 'Cari & rekomendasikan' : 'Cari perjalanan' }}</button></div>
+        <div class="col-md-3"><button id="btn-search-cbf" type="submit" class="btn btn-primary w-100 py-3"><i class="bi bi-search me-2"></i>{{ $kind==='destinations' ? 'Cari & rekomendasikan' : 'Cari perjalanan' }}</button></div>
     </div>
     @if($kind==='destinations')
         @php($interestOptions = ['Pantai','Alam','Petualangan','Budaya','Sejarah','Snorkeling','Keluarga','Trekking','Kuliner'])
@@ -21,7 +21,7 @@
             <div class="d-flex flex-wrap gap-2">
                 @foreach($interestOptions as $interest)
                     <label class="btn btn-sm {{ in_array($interest,$selectedInterests ?? [],true) ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill">
-                        <input type="checkbox" class="form-check-input me-1" name="interests[]" value="{{ $interest }}" @checked(in_array($interest,$selectedInterests ?? [],true))>
+                        <input id="interest-{{ \Illuminate\Support\Str::slug($interest) }}" type="checkbox" class="form-check-input me-1" name="interests[]" value="{{ $interest }}" @checked(in_array($interest,$selectedInterests ?? [],true))>
                         {{ $interest }}
                     </label>
                 @endforeach
@@ -35,7 +35,7 @@
         <div><strong>Rekomendasi Content-Based Filtering</strong><div class="small text-secondary">{{ ($hasPreferences ?? false) ? 'Kata kunci diproses dengan stemming, lalu destinasi diurutkan memakai TF-IDF dan Cosine Similarity berdasarkan nama, kategori, lokasi, harga relatif, deskripsi, serta aktivitas/fasilitas.' : 'Masukkan kata kunci atau pilih minat. Sistem membandingkannya dengan nama, kategori, lokasi, harga relatif, deskripsi, dan aktivitas/fasilitas destinasi.' }}</div></div>
     </div>
 @endif
-<p class="small text-secondary mb-4">{{ $products->total() }} pilihan untuk perjalanan Anda{{ ($hasPreferences ?? false) ? ' · diurutkan berdasarkan kecocokan' : '' }}</p>
+<p id="{{ ($hasPreferences ?? false) ? 'cbf-ranked-summary' : 'catalog-summary' }}" class="small text-secondary mb-4">{{ $products->total() }} pilihan untuk perjalanan Anda{{ ($hasPreferences ?? false) ? ' · diurutkan berdasarkan kecocokan' : '' }}</p>
 <div class="row g-4">
     @forelse($products as $product)
         <div class="col-md-6 col-lg-4">@include('public::partials.card')</div>

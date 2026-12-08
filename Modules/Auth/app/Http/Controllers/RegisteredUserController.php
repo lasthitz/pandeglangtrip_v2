@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class RegisteredUserController extends Controller
@@ -19,6 +20,9 @@ class RegisteredUserController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->input('email'))),
+        ]);
         $pengelola = $request->is('register/pengelola');
         $data = $request->validate([
             'name' => 'required|string|max:255', 'email' => 'required|email:filter|lowercase|max:255|unique:users',

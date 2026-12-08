@@ -43,4 +43,19 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_registration_normalizes_uppercase_and_spaced_email(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Jamal Wisatawan',
+            'email' => ' Jamal.Test@Example.COM ',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $user = User::where('email', 'jamal.test@example.com')->firstOrFail();
+
+        $this->assertSame('wisatawan', $user->role);
+        $response->assertRedirect(route('login', absolute: false));
+    }
 }

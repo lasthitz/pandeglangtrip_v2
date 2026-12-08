@@ -1,0 +1,259 @@
+{
+  "id": "13739b24-fc23-49d6-8fc5-75e385c4a110",
+  "version": "2.0",
+  "name": "PandeglangTrip_Selenium",
+  "url": "http://127.0.0.1:8000",
+  "tests": [
+    {
+      "id": "tc-wst-001",
+      "name": "TC-WST-001_Register_Wisatawan",
+      "commands": [
+        { "id": "001-01", "comment": "Buka beranda", "command": "open", "target": "/", "targets": [], "value": "" },
+        { "id": "001-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "001-03", "comment": "Klik tautan Daftar", "command": "click", "target": "id=nav-register", "targets": [], "value": "" },
+        { "id": "001-04", "comment": "Tunggu input nama tampil", "command": "waitForElementVisible", "target": "id=name", "targets": [], "value": "5000" },
+        { "id": "001-05", "comment": "Isi seluruh form registrasi via DOM (aman di Firefox tanpa type)", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));} var uniq='wisatawan.'+Date.now()+'@example.com'; fill('name','Jamal Wisatawan'); fill('email',uniq); fill('phone','081234567890'); fill('address','Pandeglang, Banten'); fill('password','Jamal12345'); fill('password_confirmation','Jamal12345'); return 'OK';", "targets": [], "value": "fillStatus" },
+        { "id": "001-06", "comment": "Klik tombol Buat akun", "command": "click", "target": "id=btn-register", "targets": [], "value": "" },
+        { "id": "001-07", "comment": "Tunggu notifikasi sukses di /login", "command": "waitForElementVisible", "target": "css=.alert-success", "targets": [], "value": "5000" },
+        { "id": "001-08", "comment": "Verifikasi pesan akun berhasil dibuat", "command": "assertText", "target": "css=.alert-success", "targets": [], "value": "Akun berhasil dibuat. Silakan masuk." }
+      ]
+    },
+    {
+      "id": "tc-wst-002",
+      "name": "TC-WST-002_Login_Salah_Password",
+      "commands": [
+        { "id": "002-01", "comment": "Buka beranda", "command": "open", "target": "/", "targets": [], "value": "" },
+        { "id": "002-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "002-03", "comment": "Klik tautan Masuk", "command": "click", "target": "id=nav-login", "targets": [], "value": "" },
+        { "id": "002-04", "comment": "Tunggu field email tampil", "command": "waitForElementVisible", "target": "id=email", "targets": [], "value": "5000" },
+        { "id": "002-05", "comment": "Isi email & password salah via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));} fill('email','lala@gmail.com'); fill('password','salah123'); return 'OK';", "targets": [], "value": "fillStatus" },
+        { "id": "002-06", "comment": "Klik tombol Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "002-07", "comment": "Tunggu alert error tampil", "command": "waitForElementVisible", "target": "css=.alert-danger", "targets": [], "value": "5000" },
+        { "id": "002-08", "comment": "Verifikasi tetap di /login dengan pesan error", "command": "executeScript", "target": "var e=document.querySelector('.alert-danger');return (e && e.innerText.trim().length>0 && window.location.pathname.indexOf('/login')!==-1)?'OK':'FAIL';", "targets": [], "value": "loginErrOk" },
+        { "id": "002-09", "comment": "Pastikan status OK", "command": "assert", "target": "loginErrOk", "targets": [], "value": "OK" }
+      ]
+    },
+    {
+      "id": "tc-wst-003",
+      "name": "TC-WST-003_Login_Berhasil",
+      "commands": [
+        { "id": "003-01", "comment": "Buka beranda", "command": "open", "target": "/", "targets": [], "value": "" },
+        { "id": "003-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "003-03", "comment": "Klik tautan Masuk", "command": "click", "target": "id=nav-login", "targets": [], "value": "" },
+        { "id": "003-04", "comment": "Tunggu field email", "command": "waitForElementVisible", "target": "id=email", "targets": [], "value": "5000" },
+        { "id": "003-05", "comment": "Isi kredensial wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password'); return 'OK';", "targets": [], "value": "fillStatus" },
+        { "id": "003-06", "comment": "Klik tombol Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "003-07", "comment": "Tunggu navigasi wisatawan (dashboard siap)", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "003-08", "comment": "Verifikasi dashboard Sari Wisatawan", "command": "assertText", "target": "css=main h1", "targets": [], "value": "Halo, Sari Wisatawan." },
+        { "id": "003-09", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "003-10", "comment": "Tunggu tombol Masuk muncul kembali", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-004",
+      "name": "TC-WST-004_Katalog_CBF_Valid",
+      "commands": [
+        { "id": "004-01", "comment": "Buka katalog destinasi", "command": "open", "target": "/destinations", "targets": [], "value": "" },
+        { "id": "004-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "004-03", "comment": "Tunggu kotak pencarian tampil", "command": "waitForElementVisible", "target": "id=search", "targets": [], "value": "5000" },
+        { "id": "004-04", "comment": "Isi kueri berenang pasir via DOM", "command": "executeScript", "target": "var el=document.getElementById('search');el.focus();el.value='berenang pasir';el.dispatchEvent(new Event('input',{bubbles:true}));return 'OK';", "targets": [], "value": "qOk" },
+        { "id": "004-05", "comment": "Pilih minat Pantai", "command": "click", "target": "id=interest-pantai", "targets": [], "value": "" },
+        { "id": "004-06", "comment": "Klik Cari & rekomendasikan", "command": "click", "target": "id=btn-search-cbf", "targets": [], "value": "" },
+        { "id": "004-07", "comment": "Tunggu ringkasan hasil peringkat CBF muncul", "command": "waitForElementVisible", "target": "id=cbf-ranked-summary", "targets": [], "value": "5000" },
+        { "id": "004-08", "comment": "Verifikasi Pantai Carita & % cocok tampil", "command": "executeScript", "target": "var c=document.querySelector('.travel-card');return (c && c.innerText.indexOf('Pantai Carita')!==-1 && c.innerText.indexOf('% cocok')!==-1 && c.innerText.indexOf('Cocok pada:')!==-1)?'OK':'FAIL';", "targets": [], "value": "cbfValidOk" },
+        { "id": "004-09", "comment": "Pastikan hasil CBF sesuai", "command": "assert", "target": "cbfValidOk", "targets": [], "value": "OK" }
+      ]
+    },
+    {
+      "id": "tc-wst-005",
+      "name": "TC-WST-005_Katalog_CBF_Kosong",
+      "commands": [
+        { "id": "005-01", "comment": "Buka katalog destinasi", "command": "open", "target": "/destinations", "targets": [], "value": "" },
+        { "id": "005-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "005-03", "comment": "Tunggu kotak pencarian", "command": "waitForElementVisible", "target": "id=search", "targets": [], "value": "5000" },
+        { "id": "005-04", "comment": "Isi kata kunci tanpa kecocokan", "command": "executeScript", "target": "var el=document.getElementById('search');el.focus();el.value='saljukutubzzz';el.dispatchEvent(new Event('input',{bubbles:true}));return 'OK';", "targets": [], "value": "qEmpty" },
+        { "id": "005-05", "comment": "Klik Cari & rekomendasikan", "command": "click", "target": "id=btn-search-cbf", "targets": [], "value": "" },
+        { "id": "005-06", "comment": "Tunggu pesan empty state", "command": "waitForElementVisible", "target": "css=main .card h2", "targets": [], "value": "5000" },
+        { "id": "005-07", "comment": "Verifikasi teks Belum ada perjalanan yang cocok", "command": "assertText", "target": "css=main .card h2", "targets": [], "value": "Belum ada perjalanan yang cocok" }
+      ]
+    },
+    {
+      "id": "tc-wst-006",
+      "name": "TC-WST-006_Booking_Tiket_Valid",
+      "commands": [
+        { "id": "006-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "006-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "006-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "006-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "006-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "006-06", "comment": "Buka detail Pantai Carita", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "006-07", "comment": "Tunggu form booking", "command": "waitForElementVisible", "target": "id=quantity", "targets": [], "value": "5000" },
+        { "id": "006-08", "comment": "Simpan kuota awal & isi quantity=2", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); sessionStorage.setItem('st_dest_q', m?m[0]:'0'); var el=document.getElementById('quantity'); el.value='2'; el.dispatchEvent(new Event('input',{bubbles:true})); return 'OK';", "targets": [], "value": "setQty" },
+        { "id": "006-09", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "006-10", "comment": "Tunggu halaman pembayaran tampil", "command": "waitForElementVisible", "target": "id=btn-pay-confirm", "targets": [], "value": "5000" },
+        { "id": "006-11", "comment": "Verifikasi Rp 50.000 & Menunggu", "command": "executeScript", "target": "var txt=document.querySelector('main .card').innerText;return (txt.indexOf('Rp 50.000')!==-1 && txt.indexOf('Menunggu')!==-1)?'OK':'FAIL';", "targets": [], "value": "pendingOk" },
+        { "id": "006-12", "comment": "Pastikan total & status PENDING benar", "command": "assert", "target": "pendingOk", "targets": [], "value": "OK" },
+        { "id": "006-13", "comment": "Buka kembali detail Pantai Carita untuk cek kuota", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "006-14", "comment": "Pastikan kuota belum berkurang sebelum dibayar", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); return (m && m[0]===sessionStorage.getItem('st_dest_q'))?'OK':'FAIL';", "targets": [], "value": "quotaUnchangedOk" },
+        { "id": "006-15", "comment": "Assert kuota tetap utuh", "command": "assert", "target": "quotaUnchangedOk", "targets": [], "value": "OK" },
+        { "id": "006-16", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "006-17", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-007",
+      "name": "TC-WST-007_Booking_Tiket_Melebihi_Kuota",
+      "commands": [
+        { "id": "007-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "007-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "007-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "007-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "007-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "007-06", "comment": "Buka detail Pantai Carita", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "007-07", "comment": "Isi quantity = sisa kuota + 1 (BVA)", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); var over=String((m?parseInt(m[0],10):100)+1); var el=document.getElementById('quantity'); el.value=over; el.dispatchEvent(new Event('input',{bubbles:true})); return 'OK';", "targets": [], "value": "bvaSet" },
+        { "id": "007-08", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "007-09", "comment": "Tunggu alert penolakan kuota", "command": "waitForElementVisible", "target": "css=.alert-danger", "targets": [], "value": "5000" },
+        { "id": "007-10", "comment": "Verifikasi pesan melebihi kuota tersedia", "command": "executeScript", "target": "var e=document.querySelector('.alert-danger');return (e && e.innerText.indexOf('Jumlah peserta melebihi kuota tersedia')!==-1)?'OK':'FAIL';", "targets": [], "value": "bvaOk" },
+        { "id": "007-11", "comment": "Pastikan BVA ditolak sistem", "command": "assert", "target": "bvaOk", "targets": [], "value": "OK" },
+        { "id": "007-12", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "007-13", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-008",
+      "name": "TC-WST-008_Booking_Paket_Tur_Valid",
+      "commands": [
+        { "id": "008-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "008-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "008-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "008-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "008-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "008-06", "comment": "Buka detail Ujung Kulon Explorer", "command": "open", "target": "/tours/1", "targets": [], "value": "" },
+        { "id": "008-07", "comment": "Isi jumlah peserta = 2 via DOM", "command": "executeScript", "target": "var el=document.getElementById('quantity');el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));return 'OK';", "targets": [], "value": "tourQty" },
+        { "id": "008-08", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "008-09", "comment": "Tunggu halaman pembayaran", "command": "waitForElementVisible", "target": "id=btn-pay-confirm", "targets": [], "value": "5000" },
+        { "id": "008-10", "comment": "Verifikasi Ujung Kulon Rp 1.500.000 Menunggu", "command": "executeScript", "target": "var txt=document.querySelector('main .card').innerText;return (txt.indexOf('Ujung Kulon Explorer')!==-1 && txt.indexOf('Rp 1.500.000')!==-1 && txt.indexOf('Menunggu')!==-1)?'OK':'FAIL';", "targets": [], "value": "tourOk" },
+        { "id": "008-11", "comment": "Pastikan booking tur PENDING sesuai", "command": "assert", "target": "tourOk", "targets": [], "value": "OK" },
+        { "id": "008-12", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "008-13", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-009",
+      "name": "TC-WST-009_Simulasi_Pembayaran_DANA",
+      "commands": [
+        { "id": "009-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "009-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "009-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "009-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "009-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "009-06", "comment": "Buka Pantai Carita", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "009-07", "comment": "Catat kuota awal & pilih 2 tiket", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); sessionStorage.setItem('st_pay_q', m?m[0]:'0'); var el=document.getElementById('quantity'); el.value='2'; el.dispatchEvent(new Event('input',{bubbles:true})); return 'OK';", "targets": [], "value": "payPrep" },
+        { "id": "009-08", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "009-09", "comment": "Tunggu radio DANA", "command": "waitForElementVisible", "target": "id=payment-method-dana", "targets": [], "value": "5000" },
+        { "id": "009-10", "comment": "Pilih DANA", "command": "click", "target": "id=payment-method-dana", "targets": [], "value": "" },
+        { "id": "009-11", "comment": "Klik Konfirmasi Pembayaran", "command": "click", "target": "id=btn-pay-confirm", "targets": [], "value": "" },
+        { "id": "009-12", "comment": "Tunggu halaman pembayaran berhasil", "command": "waitForElementVisible", "target": "id=btn-download-pdf", "targets": [], "value": "5000" },
+        { "id": "009-13", "comment": "Verifikasi heading Sampai jumpa di Pandeglang!", "command": "assertText", "target": "css=main h1", "targets": [], "value": "Sampai jumpa di Pandeglang!" },
+        { "id": "009-14", "comment": "Buka detail Pantai Carita untuk cek kuota berkurang 2", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "009-15", "comment": "Verifikasi sisa kuota berkurang tepat 2", "command": "executeScript", "target": "var before=parseInt(sessionStorage.getItem('st_pay_q')||'0',10); var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); var after=m?parseInt(m[0],10):-1; return (after===before-2)?'OK':'FAIL';", "targets": [], "value": "quotaDecOk" },
+        { "id": "009-16", "comment": "Assert kuota berkurang sesuai pembayaran", "command": "assert", "target": "quotaDecOk", "targets": [], "value": "OK" },
+        { "id": "009-17", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "009-18", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-010",
+      "name": "TC-WST-010_Riwayat_dan_Batal_PENDING",
+      "commands": [
+        { "id": "010-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "010-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "010-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "010-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "010-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "010-06", "comment": "Buka Ujung Kulon Explorer", "command": "open", "target": "/tours/1", "targets": [], "value": "" },
+        { "id": "010-07", "comment": "Simpan kuota tur awal & isi 1 peserta", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); sessionStorage.setItem('st_tour_q', m?m[0]:'0'); var el=document.getElementById('quantity'); el.value='1'; el.dispatchEvent(new Event('input',{bubbles:true})); return 'OK';", "targets": [], "value": "tourPrep" },
+        { "id": "010-08", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "010-09", "comment": "Tunggu halaman pembayaran", "command": "waitForElementVisible", "target": "id=btn-pay-confirm", "targets": [], "value": "5000" },
+        { "id": "010-10", "comment": "Buka riwayat dengan filter PENDING", "command": "open", "target": "/bookings?status=PENDING", "targets": [], "value": "" },
+        { "id": "010-11", "comment": "Tunggu tombol Detail pemesanan terbaru", "command": "waitForElementVisible", "target": "linkText=Detail", "targets": [], "value": "5000" },
+        { "id": "010-12", "comment": "Klik Detail pada kartu pemesanan PENDING pertama", "command": "click", "target": "linkText=Detail", "targets": [], "value": "" },
+        { "id": "010-13", "comment": "Tunggu tombol Batalkan pemesanan", "command": "waitForElementVisible", "target": "id=btn-cancel-booking", "targets": [], "value": "5000" },
+        { "id": "010-14", "comment": "Auto-setujui dialog konfirmasi batal", "command": "executeScript", "target": "window.confirm=function(){return true;};return 'OK';", "targets": [], "value": "confirmReady" },
+        { "id": "010-15", "comment": "Klik Batalkan pemesanan", "command": "click", "target": "id=btn-cancel-booking", "targets": [], "value": "" },
+        { "id": "010-16", "comment": "Tunggu notifikasi pembatalan", "command": "waitForElementVisible", "target": "css=.alert-success", "targets": [], "value": "5000" },
+        { "id": "010-17", "comment": "Verifikasi pesan Pemesanan dibatalkan", "command": "assertText", "target": "css=.alert-success", "targets": [], "value": "Pemesanan dibatalkan. Kuota tidak berubah." },
+        { "id": "010-18", "comment": "Buka detail Ujung Kulon Explorer untuk cek kuota", "command": "open", "target": "/tours/1", "targets": [], "value": "" },
+        { "id": "010-19", "comment": "Verifikasi kuota tur tetap utuh setelah batal", "command": "executeScript", "target": "var qTxt=document.querySelector('table tbody tr:first-child td:last-child').innerText; var m=qTxt.match(/\\d+/); return (m && m[0]===sessionStorage.getItem('st_tour_q'))?'OK':'FAIL';", "targets": [], "value": "tourQuotaOk" },
+        { "id": "010-20", "comment": "Assert kuota tur tetap utuh", "command": "assert", "target": "tourQuotaOk", "targets": [], "value": "OK" },
+        { "id": "010-21", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "010-22", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-011",
+      "name": "TC-WST-011_Kunci_PAID_dan_ETicket",
+      "commands": [
+        { "id": "011-01", "comment": "Buka login", "command": "open", "target": "/login", "targets": [], "value": "" },
+        { "id": "011-02", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "011-03", "comment": "Login wisatawan@example.com via DOM", "command": "executeScript", "target": "function fill(id,val){var el=document.getElementById(id);el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));} fill('email','wisatawan@example.com'); fill('password','password');", "targets": [], "value": "" },
+        { "id": "011-04", "comment": "Klik Masuk", "command": "click", "target": "id=btn-login", "targets": [], "value": "" },
+        { "id": "011-05", "comment": "Tunggu nav-bookings", "command": "waitForElementVisible", "target": "id=nav-bookings", "targets": [], "value": "5000" },
+        { "id": "011-06", "comment": "Buat dan bayar 1 tiket agar pesanan PAID tersedia", "command": "open", "target": "/destinations/1", "targets": [], "value": "" },
+        { "id": "011-07", "comment": "Klik Pesan perjalanan", "command": "click", "target": "id=btn-book-submit", "targets": [], "value": "" },
+        { "id": "011-08", "comment": "Tunggu metode DANA", "command": "waitForElementVisible", "target": "id=payment-method-dana", "targets": [], "value": "5000" },
+        { "id": "011-09", "comment": "Pilih DANA", "command": "click", "target": "id=payment-method-dana", "targets": [], "value": "" },
+        { "id": "011-10", "comment": "Konfirmasi pembayaran", "command": "click", "target": "id=btn-pay-confirm", "targets": [], "value": "" },
+        { "id": "011-11", "comment": "Tunggu tombol Detail pemesanan", "command": "waitForElementVisible", "target": "id=btn-booking-detail", "targets": [], "value": "5000" },
+        { "id": "011-12", "comment": "Buka Detail pemesanan PAID", "command": "click", "target": "id=btn-booking-detail", "targets": [], "value": "" },
+        { "id": "011-13", "comment": "Tunggu tombol Lihat / cetak E-Ticket", "command": "waitForElementVisible", "target": "id=btn-view-ticket", "targets": [], "value": "5000" },
+        { "id": "011-14", "comment": "Pastikan tombol batal TIDAK ada pada pesanan PAID", "command": "assertElementNotPresent", "target": "id=btn-cancel-booking", "targets": [], "value": "" },
+        { "id": "011-15", "comment": "Pastikan tombol Unduh E-Ticket PDF ada", "command": "assertElementPresent", "target": "id=btn-download-pdf", "targets": [], "value": "" },
+        { "id": "011-16", "comment": "Buka halaman E-Ticket", "command": "click", "target": "id=btn-view-ticket", "targets": [], "value": "" },
+        { "id": "011-17", "comment": "Tunggu kontainer E-Ticket", "command": "waitForElementVisible", "target": "css=.ticket-print", "targets": [], "value": "5000" },
+        { "id": "011-18", "comment": "Verifikasi label TERBAYAR pada E-Ticket", "command": "executeScript", "target": "var t=document.querySelector('.ticket-print');return (t && t.innerText.indexOf('TERBAYAR')!==-1)?'OK':'FAIL';", "targets": [], "value": "eticketOk" },
+        { "id": "011-19", "comment": "Assert E-Ticket berstatus TERBAYAR", "command": "assert", "target": "eticketOk", "targets": [], "value": "OK" },
+        { "id": "011-20", "comment": "Keluar agar sesi kembali bersih", "command": "click", "target": "id=btn-logout", "targets": [], "value": "" },
+        { "id": "011-21", "comment": "Tunggu nav-login", "command": "waitForElementVisible", "target": "id=nav-login", "targets": [], "value": "5000" }
+      ]
+    },
+    {
+      "id": "tc-wst-012",
+      "name": "TC-WST-012_Proteksi_Akses_Tamu",
+      "commands": [
+        { "id": "012-01", "comment": "Atur jendela desktop", "command": "setWindowSize", "target": "1280x820", "targets": [], "value": "" },
+        { "id": "012-02", "comment": "Akses langsung /bookings sebagai tamu", "command": "open", "target": "/bookings", "targets": [], "value": "" },
+        { "id": "012-03", "comment": "Tunggu tombol Masuk (redirect ke /login)", "command": "waitForElementVisible", "target": "id=btn-login", "targets": [], "value": "5000" },
+        { "id": "012-04", "comment": "Verifikasi URL dialihkan ke /login", "command": "executeScript", "target": "return (window.location.pathname.indexOf('/login')!==-1)?'OK':'FAIL';", "targets": [], "value": "guestBlockOk" },
+        { "id": "012-05", "comment": "Assert akses guest ditolak ke /login", "command": "assert", "target": "guestBlockOk", "targets": [], "value": "OK" }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "suite-wisatawan-12",
+      "name": "Suite Wisatawan PandeglangTrip (12 Kasus Uji)",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "tc-wst-001",
+        "tc-wst-002",
+        "tc-wst-003",
+        "tc-wst-004",
+        "tc-wst-005",
+        "tc-wst-006",
+        "tc-wst-007",
+        "tc-wst-008",
+        "tc-wst-009",
+        "tc-wst-010",
+        "tc-wst-011",
+        "tc-wst-012"
+      ]
+    }
+  ],
+  "urls": [
+    "http://127.0.0.1:8000"
+  ],
+  "plugins": []
+}
