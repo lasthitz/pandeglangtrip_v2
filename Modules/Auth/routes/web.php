@@ -9,6 +9,7 @@ use Modules\Auth\Http\Controllers\NewPasswordController;
 use Modules\Auth\Http\Controllers\PasswordController;
 use Modules\Auth\Http\Controllers\PasswordResetLinkController;
 use Modules\Auth\Http\Controllers\RegisteredUserController;
+use Modules\Auth\Http\Controllers\RegistrasiPengelolaController;
 use Modules\Auth\Http\Controllers\VerifyEmailController;
 
 Route::middleware('guest')->group(function () {
@@ -58,7 +59,31 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 });
 
+
 Route::middleware('guest')->group(function () {
-    Route::get('/register/pengelola', [RegisteredUserController::class, 'create'])->name('register.pengelola');
-    Route::post('/register/pengelola', [RegisteredUserController::class, 'store']);
+
+    // Menampilkan halaman registrasi pengelola
+    Route::get(
+        '/register/pengelola',
+        [RegistrasiPengelolaController::class, 'index']
+    )->name('register.pengelola');
+
+    // Validasi tahap 1 - Data pribadi
+    Route::post(
+        '/register/pengelola/tahap-1',
+        [RegistrasiPengelolaController::class, 'validasiTahap1']
+    )->name('register.pengelola.tahap1');
+
+    // Validasi tahap 2 - Dokumen kewenangan
+    Route::post(
+        '/register/pengelola/tahap-2',
+        [RegistrasiPengelolaController::class, 'validasiTahap2']
+    )->name('register.pengelola.tahap2');
+
+    // Tahap 3 - Proses pendaftaran
+    Route::post(
+        '/register/pengelola/daftar',
+        [RegistrasiPengelolaController::class, 'prosesPendaftaran']
+    )->name('register.pengelola.daftar');
+
 });

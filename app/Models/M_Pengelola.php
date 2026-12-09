@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class M_Pengelola extends Model
+{
+    protected $table = 'pengelola';
+
+    protected $primaryKey = 'id_pengelola';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'nama_lengkap',
+        'email',
+        'no_wa_utama',
+        'no_kontak_alternatif',
+        'alamat_domisili',
+        'foto_profil',
+        'persetujuan_ketentuan',
+        'waktu_persetujuan',
+        'status_akun',
+    ];
+
+    protected $casts = [
+        'persetujuan_ketentuan' => 'boolean',
+        'waktu_persetujuan' => 'datetime',
+    ];
+
+    // Memeriksa apakah email sudah terdaftar
+    public static function periksaEmailTerdaftar(string $email): bool
+    {
+        return self::where('email', $email)->exists();
+    }
+
+    // Menyimpan data pengelola
+    public static function simpanPengelola(array $data): self
+    {
+        return self::create($data);
+    }
+
+    // Relasi dengan dokumen kewenangan
+    public function dokumenKewenangan()
+    {
+        return $this->hasOne(
+            M_DokumenKewenangan::class,
+            'id_pengelola',
+            'id_pengelola'
+        );
+    }
+}
