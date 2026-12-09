@@ -6,6 +6,7 @@ use App\Models\DestinationTicket;
 use App\Models\DestinationTicketSchedule;
 use App\Models\TourPackage;
 use App\Models\TourSchedule;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
@@ -19,7 +20,13 @@ class AppServiceProvider extends ServiceProvider
         if (config('database.default') !== 'mysql' || config('database.connections.mysql.database') !== 'pandeglangtrip_v2') {
             throw new \RuntimeException('PandeglangTrip requires MySQL database pandeglangtrip_v2.');
         }
-        Relation::enforceMorphMap(['destination' => DestinationTicket::class, 'tour' => TourPackage::class, 'destination_schedule' => DestinationTicketSchedule::class, 'tour_schedule' => TourSchedule::class]);
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'destination' => DestinationTicket::class,
+            'tour' => TourPackage::class,
+            'destination_schedule' => DestinationTicketSchedule::class,
+            'tour_schedule' => TourSchedule::class,
+        ]);
         Paginator::useBootstrapFive();
     }
 }
