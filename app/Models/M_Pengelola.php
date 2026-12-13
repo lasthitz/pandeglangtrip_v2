@@ -15,6 +15,7 @@ class M_Pengelola extends Model
     protected $fillable = [
         'nama_lengkap',
         'email',
+        'password',
         'no_wa_utama',
         'no_kontak_alternatif',
         'alamat_domisili',
@@ -22,6 +23,10 @@ class M_Pengelola extends Model
         'persetujuan_ketentuan',
         'waktu_persetujuan',
         'status_akun',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     protected $casts = [
@@ -39,6 +44,12 @@ class M_Pengelola extends Model
     public static function simpanPengelola(array $data): self
     {
         return self::create($data);
+    }
+
+    // Mencari pengelola berdasarkan email
+    public static function cariPengelolaByEmail(string $email): ?self
+    {
+        return self::where('email', $email)->first();
     }
 
     // Relasi dengan dokumen kewenangan

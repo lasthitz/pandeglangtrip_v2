@@ -11,722 +11,12 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 
     <style>
-        :root {
-            --primary: #103D2E;
-            --secondary: #237653;
-            --gold: #C5A66B;
-            --background: #F5F7F3;
-            --white: #FFFFFF;
-            --text: #20382D;
-            --muted: #718078;
-            --border: #DCE5DE;
-            --light-green: #E8F2EB;
-            --danger: #B42318;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--background);
-            color: var(--text);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        button, input, textarea {
-            font: inherit;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 270px;
-            background: var(--primary);
-            color: white;
-            padding: 28px 20px;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-            transition: transform .25s ease;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 35px;
-        }
-
-        .brand-logo {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            background: var(--gold);
-            color: var(--primary);
-            display: grid;
-            place-items: center;
-            font-size: 24px;
-            font-weight: 700;
-        }
-
-        .brand-name {
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .brand-subtitle {
-            font-size: 10px;
-            letter-spacing: 1px;
-            color: #B8D2C2;
-        }
-
-        .nav-title {
-            color: #A9C6B5;
-            font-size: 11px;
-            letter-spacing: 1.5px;
-            margin-bottom: 14px;
-        }
-
-        .nav-item {
-            display: block;
-            padding: 14px 15px;
-            margin-bottom: 8px;
-            text-decoration: none;
-            color: #E3EEE7;
-            border-radius: 8px;
-            font-size: 13px;
-        }
-
-        .nav-item.active {
-            background: var(--secondary);
-            color: white;
-            font-weight: 600;
-        }
-
-        .nav-item.disabled {
-            cursor: not-allowed;
-            opacity: .65;
-        }
-
-        .sidebar-footer {
-            margin-top: auto;
-            color: #B8D2C2;
-            font-size: 12px;
-            padding-top: 20px;
-            border-top: 1px solid #FFFFFF25;
-        }
-
-        /* MAIN CONTENT */
-
-        .main {
-            margin-left: 0;
-            min-height: 100vh;
-}
-
-        .topbar {
-            height: 76px;
-            background: white;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 32px;
-        }
-
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-weight: 600;
-        }
-
-        .menu-button {
-            background: transparent;
-            border: none;
-            color: var(--primary);
-            cursor: pointer;
-            font-size: 24px;
-        }
-
-        .account {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--light-green);
-            color: var(--primary);
-            display: grid;
-            place-items: center;
-            font-weight: 600;
-        }
-
-        .content {
-            max-width: 1000px;
-            padding: 40px 24px;
-            margin: 0 auto;
-        }
-
-        .breadcrumb {
-            font-size: 11px;
-            color: var(--secondary);
-            letter-spacing: 1px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .page-title {
-            font-size: 30px;
-            line-height: 1.3;
-            color: var(--primary);
-            margin-bottom: 8px;
-        }
-
-        .page-description {
-            color: var(--muted);
-            margin-bottom: 26px;
-        }
-
-        /* STEPPER */
-
-        .stepper {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-        }
-
-        .step {
-            display: flex;
-            align-items: center;
-            flex: 1;
-            gap: 10px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .step-number {
-            min-width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--light-green);
-            color: var(--secondary);
-            display: grid;
-            place-items: center;
-            font-weight: 600;
-        }
-
-        .step.active {
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .step.active .step-number {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* FORM CARD */
-
-        .form-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 28px;
-        }
-
-        .card-header {
-            margin-bottom: 25px;
-        }
-
-        .card-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
-
-        .card-description {
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
-        }
-
-        .full-width {
-            grid-column: 1 / -1;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .required {
-            color: var(--danger);
-        }
-
-        .form-control {
-            width: 100%;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px 14px;
-            background: #FAFCFA;
-            color: var(--text);
-            outline: none;
-        }
-
-        .form-control:focus {
-            border-color: var(--secondary);
-            box-shadow: 0 0 0 3px #23765315;
-        }
-
-        textarea.form-control {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .helper-text {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 7px;
-        }
-
-        /* FILE UPLOAD */
-
-        .upload-area {
-            border: 1px dashed #A6C4B0;
-            border-radius: 10px;
-            background: #F8FBF8;
-            padding: 22px;
-        }
-
-        .upload-area input[type="file"] {
-            width: 100%;
-            font-size: 13px;
-        }
-
-        .upload-area input::file-selector-button {
-            background: var(--light-green);
-            color: var(--primary);
-            border: none;
-            border-radius: 6px;
-            padding: 10px 16px;
-            cursor: pointer;
-            font-weight: 600;
-            margin-right: 12px;
-        }
-
-        .upload-title {
-            color: var(--secondary);
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .preview-image {
-            display: none;
-            width: 110px;
-            height: 110px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-
-        /* BUTTON */
-
-        .form-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-top: 28px;
-            padding-top: 22px;
-            border-top: 1px solid var(--border);
-        }
-
-        .form-actions.right {
-            justify-content: flex-end;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            border: 1px solid var(--primary);
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--primary);
-            border: 1px solid var(--border);
-        }
-
-        /* VALIDASI */
-
-        .error-message {
-            color: var(--danger);
-            font-size: 12px;
-            margin-top: 6px;
-        }
-
-        .error-alert {
-            background: #FEF3F2;
-            border: 1px solid #FECDCA;
-            color: var(--danger);
-            padding: 16px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .error-alert ul {
-            padding-left: 18px;
-            margin-top: 6px;
-        }
-
-        /* PERJANJIAN */
-
-        .agreement-box {
-            background: var(--background);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 24px;
-        }
-
-        .agreement-box h3 {
-            font-size: 15px;
-            color: var(--primary);
-            margin-bottom: 12px;
-        }
-
-        .agreement-box ol {
-            padding-left: 20px;
-        }
-
-        .agreement-box li {
-            margin-bottom: 10px;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 14px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-
-        .checkbox-group input {
-            accent-color: var(--secondary);
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-            margin-top: 3px;
-        }
-
-        /* RINGKASAN DATA */
-
-        .summary {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 24px;
-        }
-
-        .summary h3 {
-            color: var(--primary);
-            margin-bottom: 12px;
-            font-size: 16px;
-        }
-
-        .summary-row {
-            display: grid;
-            grid-template-columns: 200px 1fr;
-            gap: 10px;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border);
-            overflow-wrap: anywhere;
-        }
-
-        .summary-row:last-child {
-            border-bottom: none;
-        }
-
-        .summary-label {
-            color: var(--muted);
-        }
-
-        .file-status {
-            color: var(--secondary);
-            font-weight: 600;
-        }
-
-        /* HALAMAN BERHASIL */
-
-        .success-card {
-            text-align: center;
-            padding: 55px 25px;
-        }
-
-        .success-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: var(--light-green);
-            color: var(--secondary);
-            display: grid;
-            place-items: center;
-            font-size: 42px;
-            margin: 0 auto 24px;
-        }
-
-        .success-card h2 {
-            color: var(--primary);
-            font-size: 25px;
-            margin-bottom: 12px;
-        }
-
-        .success-card p {
-            color: var(--muted);
-            margin-bottom: 24px;
-        }
-
-        /* SIDEBAR COLLAPSED */
-
-        body.sidebar-closed .sidebar {
-            transform: translateX(-100%);
-        }
-
-        body.sidebar-closed .main {
-            margin-left: 0;
-        }
-
-        .overlay {
-            display: none;
-        }
-
-        /* RESPONSIVE MOBILE */
-
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: 270px;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            body.mobile-menu-open .sidebar {
-                transform: translateX(0);
-            }
-
-            body.mobile-menu-open .overlay {
-                display: block;
-                position: fixed;
-                inset: 0;
-                background: #00000055;
-                z-index: 99;
-            }
-
-            .topbar {
-                height: 66px;
-                padding: 0 18px;
-            }
-
-            .account-name {
-                display: none;
-            }
-
-            .content {
-                padding: 20px 16px;
-            }
-
-            .page-title {
-                font-size: 25px;
-            }
-
-            .page-description {
-                font-size: 13px;
-            }
-
-            .stepper {
-                padding: 16px 10px;
-                gap: 8px;
-            }
-
-            .step {
-                flex-direction: column;
-                text-align: center;
-                font-size: 10px;
-            }
-
-            .form-card {
-                padding: 20px 16px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 18px;
-            }
-
-            .card-title {
-                font-size: 18px;
-            }
-
-            .summary-row {
-                grid-template-columns: 1fr;
-                gap: 4px;
-            }
-
-            .form-actions {
-                flex-wrap: wrap;
-            }
-
-            .form-actions .btn {
-                flex: 1;
-            }
-        }
-        /* UPLOAD MODERN */
-
-.upload-modern {
-    padding: 28px;
-    border: 1.5px dashed #A6C4B0;
-    border-radius: 12px;
-    background: #F7FAF7;
-    text-align: center;
-    transition: .2s ease;
-}
-
-.upload-modern:hover {
-    border-color: #237653;
-    background: #F0F7F2;
-}
-
-.upload-symbol {
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    background: #E1EFE6;
-    color: #237653;
-    display: grid;
-    place-items: center;
-    font-size: 28px;
-    margin: 0 auto 14px;
-}
-
-.upload-modern h3 {
-    color: #103D2E;
-    font-size: 16px;
-    margin-bottom: 6px;
-}
-
-.upload-modern .upload-button {
-    display: inline-block;
-    padding: 10px 22px;
-    background: #103D2E;
-    color: white;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    margin: 16px 0 8px;
-}
-
-.upload-button:hover {
-    background: #237653;
-}
-
-.file-input-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    overflow: hidden;
-}
-
-.upload-modern:focus-within {
-    outline: 2px solid #237653;
-    outline-offset: 3px;
-}
-
-.file-saved {
-    display: flex;
-    align-items: center;
-    text-align: left;
-    gap: 16px;
-    padding: 16px;
-    border-radius: 10px;
-    background: #FFFFFF;
-    border: 1px solid #DCE5DE;
-    overflow-wrap: anywhere;
-}
-
-.file-icon {
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    background: #E1EFE6;
-    color: #237653;
-    font-size: 24px;
-    display: grid;
-    place-items: center;
-}
-
-.file-success {
-    color: #237653;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
-.upload-modern .preview-image {
-    margin: 18px auto 0;
-    width: 130px;
-    height: 160px;
-    border-radius: 10px;
-    object-fit: cover;
-}
+:root{--primary:#103d2e;--secondary:#237653;--gold:#c5a66b;--text:#20382d;--muted:#64766c;--border:#dce5de;--danger:#b42318;--ivory:#f5f6f0}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--ivory);font:14px/1.6 Inter,system-ui,sans-serif}button,input,textarea{font:inherit}button,a,input,textarea{ -webkit-tap-highlight-color:transparent}a{color:var(--primary)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b99a60;outline-offset:3px}h1,h2,h3,p{margin:0}button{cursor:pointer}.main{min-height:100vh}.topbar{display:flex;align-items:center;justify-content:space-between;padding:17px clamp(20px,5vw,76px);background:#fff;border-bottom:1px solid var(--border);gap:15px}.brand{display:flex;gap:12px;align-items:center}.brand-logo{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--primary);color:#e8d2a0;font:italic 29px Georgia,serif}.brand-name{font-size:18px;font-weight:700;letter-spacing:-.5px}.brand-subtitle{font-size:9px;letter-spacing:2px;font-weight:600}.account{font-size:12px;color:var(--muted);text-align:right}.account a{font-weight:700;text-decoration:none;margin-left:8px}.registration-layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:minmax(280px, .8fr) minmax(0,1.65fr);gap:clamp(20px,4vw,64px);padding:32px clamp(18px,4vw,64px) 48px;align-items:start}.visual-panel{position:sticky;top:24px;min-height:690px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,rgba(8,39,29,.25),rgba(8,39,29,.96)),url('{{ asset('images/photos/pandeglang-hero.webp') }}') center/cover;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:34px;box-shadow:0 20px 48px #123d2720}.visual-tag{font-size:10px;letter-spacing:2px;color:#f3dfb6;border:1px solid #ffffff66;border-radius:30px;padding:8px 14px;align-self:flex-start;background:#102e2666}.visual-panel h2{font:normal clamp(34px,3.6vw,52px)/1.13 Georgia,serif;letter-spacing:-1.3px;margin-bottom:18px}.visual-panel p{color:#e4ebe4;max-width:290px}.visual-line{height:2px;width:52px;background:var(--gold);margin-bottom:22px}.visual-foot{margin-top:26px;border-top:1px solid #ffffff40;padding-top:18px;font-size:11px;letter-spacing:1px;color:#f4dfb3}.content{min-width:0;padding:10px 0}.breadcrumb{color:var(--secondary);font-size:10px;font-weight:700;letter-spacing:2px;margin-bottom:12px}.page-title{font:normal clamp(30px,3vw,43px)/1.18 Georgia,serif;letter-spacing:-.7px;color:var(--primary);margin-bottom:9px}.page-description{color:var(--muted);margin-bottom:24px}.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}.step{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;line-height:1.35;border-top:3px solid #dce5de;padding-top:13px}.step-number{width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#e5ebe4;color:var(--primary);font-weight:700}.step.active{color:var(--primary);font-weight:600;border-color:var(--gold)}.step.active .step-number{background:var(--primary);color:white}.step[aria-current=step] .step-number{box-shadow:0 0 0 3px #d4ba8055}.form-card{padding:clamp(20px,3vw,36px);background:white;border:1px solid #e3e9e0;border-radius:23px;box-shadow:0 12px 40px #153d2910}.card-header{padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:25px}.card-title{font-size:22px;color:var(--primary);font-weight:700;letter-spacing:-.5px}.card-description{font-size:13px;color:var(--muted);margin-top:6px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}.full-width{grid-column:1/-1}.form-group label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}.required,.error-message{color:var(--danger)}.form-control{width:100%;border:1px solid #d7e1d9;background:#fcfdfb;border-radius:11px;padding:13px 14px;color:var(--text);transition:border-color .2s,box-shadow .2s;min-height:48px}.form-control:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px #23765319}.form-control::placeholder{color:#87958b;font-size:12px}textarea.form-control{min-height:95px;resize:vertical}.helper-text{font-size:11px;color:var(--muted);margin-top:7px}.password-wrap{position:relative}.password-wrap input{padding-right:64px}.password-toggle{position:absolute;right:7px;top:7px;bottom:7px;border:0;border-radius:6px;background:#eaf1e9;color:var(--primary);font-size:11px;padding:0 8px;font-weight:600}.upload-modern{position:relative;border:1.5px dashed #a2bbaa;border-radius:15px;background:#f7faf6;text-align:center;padding:24px;transition:.2s}.upload-modern:hover,.upload-modern:focus-within{border-color:var(--secondary);background:#f0f6ef}.upload-symbol,.file-icon{width:43px;height:43px;border-radius:12px;background:#e3eee4;color:var(--secondary);font-size:23px;display:grid;place-items:center;margin:0 auto 12px}.upload-modern h3{font-size:15px;color:var(--primary)}.upload-modern .upload-button{display:inline-block;background:#e4eee4;color:var(--primary);padding:9px 18px;border-radius:8px;cursor:pointer;margin:13px 0 0}.upload-modern .upload-button:hover{background:#d4e5d7}.file-input-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.file-saved{display:flex;align-items:center;gap:14px;text-align:left;padding:12px;background:white;border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}.file-saved .file-icon{margin:0;flex-shrink:0}.file-success,.file-status{color:var(--secondary);font-size:12px;font-weight:600}.preview-image{display:none;width:150px;height:130px;object-fit:contain;margin:14px auto 0;border-radius:10px;background:white}.form-actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:25px;padding-top:22px;border-top:1px solid var(--border)}.form-actions.right{justify-content:flex-end}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:13px;text-decoration:none;transition:.2s}.btn-primary{background:linear-gradient(135deg,#18553e,#103d2e);color:white;border:1px solid #103d2e;box-shadow:0 5px 13px #103d2e20}.btn-primary:hover{background:#237653;transform:translateY(-1px)}.btn-primary:disabled{opacity:.65;cursor:wait;transform:none}.btn-secondary{background:white;border:1px solid var(--border);color:var(--primary)}.btn-secondary:hover{background:#f0f5ee}.error-message{font-size:12px;margin-top:6px}.error-alert{border:1px solid #f0c4be;background:#fff3f1;color:var(--danger);padding:16px 18px;border-radius:12px;margin-bottom:20px}.error-alert ul{margin:6px 0 0;padding-left:20px}.summary,.agreement-box{border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px}.summary h3,.agreement-box h3{color:var(--primary);font-size:15px;margin-bottom:9px}.summary-row{display:grid;grid-template-columns:minmax(115px,.9fr) minmax(0,1.1fr);gap:12px;padding:10px 0;border-bottom:1px solid #edf0eb;overflow-wrap:anywhere}.summary-row:last-child{border:0}.summary-label{color:var(--muted);font-size:12px}.agreement-box{background:#f6f7f0}.agreement-box ol{margin:0;padding-left:20px}.agreement-box li{margin:6px 0}.checkbox-group{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:10px;cursor:pointer}.checkbox-group:has(input:checked){border-color:#8aad95;background:#f5faf4}.checkbox-group input{accent-color:var(--secondary);width:18px;height:18px;flex-shrink:0;margin-top:3px}.success-card{text-align:center;padding:60px 25px}.success-icon{display:grid;place-items:center;width:90px;height:90px;border-radius:50%;background:#e5f0e5;color:var(--secondary);font-size:44px;margin:0 auto 24px;box-shadow:0 0 0 10px #f3f7f0}.success-card h2{color:var(--primary);font:normal 32px Georgia,serif;margin-bottom:15px}.success-card p{color:var(--muted);max-width:480px;margin:0 auto 25px}.footer-note{font-size:11px;color:var(--muted);text-align:center;padding:22px 0 0}.summary-edit{float:right;font-size:12px;color:var(--secondary);font-weight:600}.file-feedback-error{color:var(--danger)!important}
+@media(max-width:1050px){.registration-layout{grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr);gap:22px}.visual-panel{padding:23px}.form-grid{gap:18px 12px}}
+@media(max-width:800px){.registration-layout{display:block;padding-top:18px}.visual-panel{position:relative;top:0;min-height:210px;padding:22px;margin-bottom:24px}.visual-panel h2{font-size:31px;margin-bottom:7px}.visual-panel p{font-size:12px;max-width:100%}.visual-line,.visual-foot{display:none}.visual-tag{margin-bottom:20px}.content{padding:0}.step{font-size:10px}.stepper{gap:7px}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.step{flex-direction:column;align-items:flex-start}.step-number{width:26px;height:26px}.brand-name{font-size:16px}.brand-subtitle{font-size:8px}.account{font-size:10px}.topbar{padding:13px 15px}.form-actions .btn{flex:1;padding:11px 12px}.summary-row{grid-template-columns:1fr;gap:4px}.upload-modern{padding:19px 12px}.form-card{border-radius:17px}.visual-panel{border-radius:17px}.success-card{padding:40px 18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
     </style>
 </head>
 
@@ -767,12 +57,17 @@
     </div>
 
     <div class="account">
-        Registrasi Pengelola
+        Sudah memiliki akun? <a href="{{ route('login') }}">Masuk</a>
     </div>
 
 </header>
 
-        <div class="content">
+        <div class="registration-layout">
+            <aside class="visual-panel" aria-label="PandeglangTrip">
+                <span class="visual-tag">KEMITRAAN PARIWISATA</span>
+                <div><div class="visual-line"></div><h2>Pesona Pandeglang, dimulai dari Anda.</h2><p>Bersama pengelola destinasi, hadirkan pengalaman wisata yang berkesan dan terpercaya.</p><div class="visual-foot">PANDEGLANG · BANTEN · INDONESIA</div></div>
+            </aside>
+            <div class="content">
 
             <div class="breadcrumb">
                 PENDAFTARAN / PENGELOLA WISATA
@@ -793,17 +88,17 @@
 
                 <div class="stepper">
 
-                    <div class="step {{ $tahap >= 1 ? 'active' : '' }}">
+                    <div class="step {{ $tahap >= 1 ? 'active' : '' }}" @if($tahap == 1) aria-current="step" @endif>
                         <div class="step-number">1</div>
                         <span>Data Pribadi</span>
                     </div>
 
-                    <div class="step {{ $tahap >= 2 ? 'active' : '' }}">
+                    <div class="step {{ $tahap >= 2 ? 'active' : '' }}" @if($tahap == 2) aria-current="step" @endif>
                         <div class="step-number">2</div>
                         <span>Dokumen Pengelola</span>
                     </div>
 
-                    <div class="step {{ $tahap >= 3 ? 'active' : '' }}">
+                    <div class="step {{ $tahap >= 3 ? 'active' : '' }}" @if($tahap == 3) aria-current="step" @endif>
                         <div class="step-number">3</div>
                         <span>Perjanjian & Konfirmasi</span>
                     </div>
@@ -904,6 +199,25 @@
                                     </div>
                                 @enderror
 
+                            </div>
+
+                            @php $passwordTersimpan = session()->has('registrasi_pengelola.password_terenkripsi'); @endphp
+                            <div class="form-group">
+                                <label for="password">Password <span class="required">*</span></label>
+                                <div class="password-wrap">
+                                    <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" @if(!$passwordTersimpan) required @endif>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+                                </div>
+                                <p class="helper-text">{{ $passwordTersimpan ? 'Password tersimpan sementara. Kosongkan jika tidak ingin mengubahnya.' : 'Minimal 8 karakter, maksimal 72 byte.' }}</p>
+                                @error('password') <div class="error-message">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="form-group">
+                                <label for="password_confirmation">Konfirmasi password <span class="required">*</span></label>
+                                <div class="password-wrap">
+                                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Ulangi password" @if(!$passwordTersimpan) required @endif>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('password_confirmation', this)" aria-label="Tampilkan konfirmasi password" aria-pressed="false">Lihat</button>
+                                </div>
+                                @error('password_confirmation') <div class="error-message">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="form-group">
@@ -1052,7 +366,7 @@
         class="preview-image"
         alt="Pratinjau foto profil">
 
-    <p id="namaFotoBaru" class="helper-text"></p>
+    <p id="namaFotoBaru" aria-live="polite" class="helper-text"></p>
 
 </div>
 
@@ -1113,9 +427,7 @@
                                     <span class="required">*</span>
                                 </label>
 
-                                <div class="upload-area">
 
-                                    <div class="upload-title">
                                      @php
     $ktpTersimpan = !empty($dataDokumen['foto_ktp'])
         && \Illuminate\Support\Facades\Storage::disk('local')
@@ -1180,7 +492,7 @@
         class="preview-image"
         alt="Pratinjau foto KTP">
 
-    <p id="namaKtp" class="helper-text"></p>
+    <p id="namaKtp" aria-live="polite" class="helper-text"></p>
 
 </div>
 
@@ -1200,9 +512,7 @@
                                     <span class="required">*</span>
                                 </label>
 
-                                <div class="upload-area">
 
-                                    <div class="upload-title">
                                        @php
     $suratTersimpan = !empty($dataDokumen['surat_kewenangan'])
         && \Illuminate\Support\Facades\Storage::disk('local')
@@ -1268,7 +578,7 @@
         class="preview-image"
         alt="Pratinjau surat kewenangan">
 
-    <p id="namaSurat" class="helper-text"></p>
+    <p id="namaSurat" aria-live="polite" class="helper-text"></p>
 
 </div>
                                 @error('surat_kewenangan')
@@ -1320,7 +630,7 @@
 
                     <div class="summary">
 
-                        <h3>Ringkasan Data Pribadi</h3>
+                        <a class="summary-edit" href="{{ route('register.pengelola', ['tahap' => 1]) }}">Ubah</a><h3>Ringkasan Data Pribadi</h3>
 
                         @foreach ([
                             'nama_lengkap' => 'Nama lengkap',
@@ -1362,7 +672,7 @@
 
                     <div class="summary">
 
-                        <h3>Ringkasan Dokumen</h3>
+                        <a class="summary-edit" href="{{ route('register.pengelola', ['tahap' => 2]) }}">Ubah</a><h3>Ringkasan Dokumen</h3>
 
                         <div class="summary-row">
 
@@ -1503,154 +813,65 @@
                         </strong>.
 
                         Data pendaftaran Anda telah berhasil disimpan
-                        dalam sistem PandeglangTrip.
+                        dalam sistem PandeglangTrip. Akun Anda disetujui secara otomatis.
                     </p>
+                    <a class="btn btn-primary" href="{{ route('login') }}">Ke Halaman Login &rarr;</a>
 
                 </section>
 
             @endif
 
+            <footer class="footer-note">&copy; {{ date('Y') }} PandeglangTrip · Portal Pariwisata</footer>
         </div>
-
+        </div>
     </main>
 
     <script>
-
-        function toggleSidebar() {
-
-            if (window.innerWidth <= 768) {
-
-                document.body.classList.toggle(
-                    'mobile-menu-open'
-                );
-
-            } else {
-
-                document.body.classList.toggle(
-                    'sidebar-closed'
-                );
-
-            }
-
-        }
-
-       function previewFoto(input) {
-
-    const preview = document.getElementById('fotoPreview');
-    const namaFoto = document.getElementById('namaFotoBaru');
-    const file = input.files[0];
-
-    preview.style.display = 'none';
-    namaFoto.textContent = '';
-
-    if (!file) {
-        return;
-    }
-
-    const formatValid = [
-        'image/jpeg',
-        'image/png'
-    ];
-
-    if (!formatValid.includes(file.type)) {
-
-        alert('Foto harus berformat JPG atau PNG.');
-
-        input.value = '';
-        return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-
-        alert('Ukuran foto maksimal 2 MB.');
-
-        input.value = '';
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function (event) {
-
-        preview.src = event.target.result;
-        preview.style.display = 'block';
-
-        namaFoto.textContent =
-            file.name + ' — Siap diunggah';
-
-    };
-
-    reader.readAsDataURL(file);
+function togglePassword(id, button) {
+    const input = document.getElementById(id);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Tutup' : 'Lihat';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', (show ? 'Sembunyikan ' : 'Tampilkan ') + (id === 'password' ? 'password' : 'konfirmasi password'));
 }
-function previewDokumen(
-    input,
-    previewId,
-    namaId,
-    maksimalMB,
-    izinkanPDF
-) {
-    const preview = document.getElementById(previewId);
-    const nama = document.getElementById(namaId);
+function previewFoto(input) { previewDokumen(input, 'fotoPreview', 'namaFotoBaru', 2, false); }
+function previewDokumen(input, previewId, namaId, maksimalMB, izinkanPDF) {
+    const preview = document.getElementById(previewId), nama = document.getElementById(namaId);
     const file = input.files[0];
-
-    preview.style.display = 'none';
-    nama.textContent = '';
-    preview.removeAttribute('src');
-
-    if (!file) {
-        return;
-    }
-
-    const formatValid = [
-        'image/jpeg',
-        'image/png'
-    ];
-
-    if (izinkanPDF) {
-        formatValid.push('application/pdf');
-    }
-
-    if (!formatValid.includes(file.type)) {
-
-        alert(
-            izinkanPDF
-                ? 'Dokumen harus berformat PDF, JPG, atau PNG.'
-                : 'Foto harus berformat JPG atau PNG.'
-        );
-
-        input.value = '';
-        return;
-    }
-
-    if (file.size > maksimalMB * 1024 * 1024) {
-
-        alert(
-            'Ukuran berkas maksimal ' + maksimalMB + ' MB.'
-        );
-
-        input.value = '';
-        return;
-    }
-
-    const ukuranKB = (file.size / 1024).toFixed(0);
-
-    nama.textContent =
-        file.name + ' — ' + ukuranKB + ' KB — Siap diunggah';
-
+    preview.style.display = 'none'; preview.removeAttribute('src');
+    nama.textContent = ''; nama.classList.remove('file-feedback-error');
+    if (!file) return;
+    const allowed = izinkanPDF ? ['image/jpeg','image/png','application/pdf'] : ['image/jpeg','image/png'];
+    const error = !allowed.includes(file.type) ? (izinkanPDF ? 'Gunakan PDF, JPG atau PNG.' : 'Gunakan JPG atau PNG.') : file.size > maksimalMB * 1024 * 1024 ? 'Ukuran maksimal ' + maksimalMB + ' MB.' : '';
+    if (error) { input.value = ''; nama.textContent = error; nama.classList.add('file-feedback-error'); return; }
+    nama.textContent = file.name + ' — ' + Math.ceil(file.size / 1024) + ' KB — Siap diunggah';
     if (file.type.startsWith('image/')) {
-
         const reader = new FileReader();
-
-        reader.onload = function (event) {
-
-            preview.src = event.target.result;
-            preview.style.display = 'block';
-
-        };
-
+        reader.onload = event => { if (input.files[0] === file) { preview.src = event.target.result; preview.style.display = 'block'; } };
         reader.readAsDataURL(file);
     }
 }
+const password = document.getElementById('password'), confirmation = document.getElementById('password_confirmation');
+if (password && confirmation) {
+    const validate = () => {
+        password.setCustomValidity(new TextEncoder().encode(password.value).length > 72 ? 'Password maksimal 72 byte.' : '');
+        confirmation.setCustomValidity(password.value !== confirmation.value ? 'Konfirmasi password harus sama.' : '');
+    };
+    password.addEventListener('input', validate); confirmation.addEventListener('input', validate);
+}
+const wa = document.getElementById('no_wa_utama'), alt = document.getElementById('no_kontak_alternatif');
+if (wa && alt) {
+    const validate = () => alt.setCustomValidity(wa.value && wa.value === alt.value ? 'Nomor kontak alternatif harus berbeda.' : '');
+    wa.addEventListener('input', validate); alt.addEventListener('input', validate);
+}
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', () => {
+        const button = form.querySelector('button[type="submit"]');
+        if (button) { button.dataset.originalLabel = button.textContent; button.disabled = true; button.textContent = 'Memproses…'; }
+    });
+});
+window.addEventListener('pageshow', () => document.querySelectorAll('button[data-original-label]').forEach(button => {button.disabled = false; button.textContent = button.dataset.originalLabel;}));
     </script>
 
 </body>
