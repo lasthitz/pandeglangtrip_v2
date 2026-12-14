@@ -22,7 +22,7 @@ class BookingApiController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 404);
 
-        return $booking->load(['user', 'bookable', 'schedule', 'payment']);
+        return $booking->load(['user', 'coupon', 'bookable', 'schedule', 'payment']);
     }
 
     public function storeDestination(Request $request, DestinationTicket $product, BookingService $service): JsonResponse
@@ -40,10 +40,17 @@ class BookingApiController extends Controller
         $data = $request->validate([
             'schedule_id' => 'required|integer|min:1',
             'quantity' => 'required|integer|min:1|max:10000',
+            'coupon_id' => 'nullable|integer|exists:coupons,id',
         ]);
 
-        $booking = $service->create($request->user(), $product, (int) $data['schedule_id'], (int) $data['quantity']);
-        $booking->load(['user', 'bookable', 'schedule', 'payment']);
+        $booking = $service->create(
+            $request->user(),
+            $product,
+            (int) $data['schedule_id'],
+            (int) $data['quantity'],
+            isset($data['coupon_id']) ? (int) $data['coupon_id'] : null,
+        );
+        $booking->load(['user', 'coupon', 'bookable', 'schedule', 'payment']);
 
         return response()->json([
             'message' => 'Pemesanan berhasil dibuat dengan status PENDING. Selesaikan simulasi pembayaran untuk mengonfirmasi kuota.',
@@ -59,7 +66,7 @@ class BookingApiController extends Controller
 
         $bookings = $request->user()
             ->bookings()
-            ->with(['user', 'bookable', 'schedule', 'payment'])
+            ->with(['user', 'coupon', 'bookable', 'schedule', 'payment'])
             ->when($data['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->latest()
             ->get();
@@ -87,7 +94,7 @@ class BookingApiController extends Controller
         ]);
 
         $updated = $service->confirm($request->user(), $booking, $data['payment_method']);
-        $updated->loadMissing(['user', 'bookable', 'schedule', 'payment']);
+        $updated->loadMissing(['user', 'coupon', 'bookable', 'schedule', 'payment']);
 
         return response()->json([
             'message' => 'Simulasi pembayaran berhasil dikonfirmasi. Kuota perjalanan Anda telah dikunci.',
@@ -112,7 +119,7 @@ class BookingApiController extends Controller
             $item->update(['status' => 'CANCELLED']);
             $payment->update(['status' => 'FAILED']);
 
-            return $item->load(['user', 'bookable', 'schedule', 'payment']);
+            return $item->load(['user', 'coupon', 'bookable', 'schedule', 'payment']);
         }, 3);
 
         return response()->json([
@@ -151,20 +158,36 @@ class BookingApiController extends Controller
         $bookable = $b->bookable;
         $schedule = $b->schedule;
         $payment = $b->payment;
+        $coupon = $b->coupon;
+        $subtotal = (float) $b->subtotal_price > 0 ? (float) $b->subtotal_price : (float) $b->total_price;
 
         return [
             'id' => $b->id,
             'booking_code' => $b->booking_code,
+            'coupon_id' => $b->coupon_id,
             'bookable_type' => $b->bookable_type,
             'bookable_id' => $b->bookable_id,
             'schedule_type' => $b->schedule_type,
             'schedule_id' => $b->schedule_id,
             'quantity' => (int) $b->quantity,
+            'subtotal_price' => $subtotal,
+            'discount_amount' => (float) $b->discount_amount,
             'total_price' => (float) $b->total_price,
             'status' => $b->status,
             'can_be_cancelled' => $b->canBeCancelled(),
             'created_at' => $b->created_at?->toIso8601String(),
             'user_name' => $b->user?->name,
+            'coupon' => $coupon ? [
+                'id' => $coupon->id,
+                'code' => $coupon->code,
+                'title' => $coupon->title,
+                'discount_type' => $coupon->discount_type,
+                'discount_value' => (float) $coupon->discount_value,
+                'max_discount' => $coupon->max_discount !== null ? (float) $coupon->max_discount : null,
+                'min_transaction' => (float) $coupon->min_transaction,
+                'payment_method' => $coupon->payment_method,
+                'applies_to' => $coupon->applies_to,
+            ] : null,
             'bookable' => $bookable ? [
                 'id' => $bookable->id,
                 'name' => $bookable->name,

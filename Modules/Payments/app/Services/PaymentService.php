@@ -3,6 +3,7 @@
 namespace Modules\Payments\Services;
 
 use App\Models\Booking;
+use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -37,12 +38,27 @@ class PaymentService
             if ($booking->quantity < 1 || $booking->quantity > $schedule->remaining_quota) {
                 throw ValidationException::withMessages(['payment' => 'Kuota tidak mencukupi. Pilih jadwal lain atau batalkan pemesanan ini.']);
             }
-            // All rows remain locked until these three changes commit together.
+
+            if ($booking->coupon_id !== null) {
+                $coupon = Coupon::whereKey($booking->coupon_id)->lockForUpdate()->first();
+                if ($coupon && $coupon->payment_method !== null && $coupon->payment_method !== $method) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => ["Kupon {$coupon->code} mewajibkan pembayaran menggunakan kanal {$coupon->payment_method}."],
+                    ]);
+                }
+
+                $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+                if ($lockedUser->coupon_id === $booking->coupon_id && $lockedUser->coupon_status === 'CLAIMED') {
+                    $lockedUser->update(['coupon_status' => 'USED']);
+                }
+            }
+
+            // All rows remain locked until these changes commit together.
             $schedule->decrement('remaining_quota', $booking->quantity);
             $payment->update(['payment_method' => $method, 'status' => 'PAID', 'paid_at' => now()]);
             $booking->update(['status' => 'PAID']);
 
-            return $booking->load(['bookable', 'schedule', 'payment']);
+            return $booking->load(['bookable', 'schedule', 'payment', 'coupon']);
         }, 3);
     }
 }

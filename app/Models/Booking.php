@@ -7,16 +7,39 @@ use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
-    protected $fillable = ['booking_code', 'user_id', 'bookable_type', 'bookable_id', 'schedule_type', 'schedule_id', 'quantity', 'total_price', 'status'];
+    protected $fillable = [
+        'booking_code',
+        'user_id',
+        'coupon_id',
+        'bookable_type',
+        'bookable_id',
+        'schedule_type',
+        'schedule_id',
+        'quantity',
+        'subtotal_price',
+        'discount_amount',
+        'total_price',
+        'status',
+    ];
 
     protected function casts(): array
     {
-        return ['total_price' => 'decimal:2', 'quantity' => 'integer'];
+        return [
+            'subtotal_price' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'total_price' => 'decimal:2',
+            'quantity' => 'integer',
+        ];
     }
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function coupon()
+    {
+        return $this->belongsTo(Coupon::class, 'coupon_id');
     }
 
     public function bookable()

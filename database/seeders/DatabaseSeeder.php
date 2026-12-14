@@ -33,6 +33,9 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $this->call(TravelImageSeeder::class);
+        $this->call([
+            TravelImageSeeder::class,
+            CouponSeeder::class,
+        ]);
     }
 }

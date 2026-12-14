@@ -11,13 +11,27 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'address'];
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',
+        'phone',
+        'address',
+        'coupon_id',
+        'coupon_status',
+        'coupon_claimed_at',
+    ];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'coupon_claimed_at' => 'datetime',
+        ];
     }
 
     public function destinationTickets()
@@ -43,6 +57,16 @@ class User extends Authenticatable
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function claimedCoupon()
+    {
+        return $this->belongsTo(Coupon::class, 'coupon_id');
+    }
+
+    public function coupons()
+    {
+        return $this->hasMany(Coupon::class, 'owner_id');
     }
 
     public function isWisatawan(): bool
