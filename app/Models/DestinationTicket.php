@@ -52,10 +52,21 @@ use SoftDeletes;
 
     // Relasi jadwal tiket
     public function schedules()
+    
     {
         return $this->hasMany(
             DestinationTicketSchedule::class,
             'destination_ticket_id'
+        );
+    }
+
+        // Relasi jadwal operasional mingguan UC-04
+    public function jadwalTiket()
+    {
+        return $this->hasMany(
+            M_JadwalTiket::class,
+            'id_tiket_destinasi',
+            'id'
         );
     }
 

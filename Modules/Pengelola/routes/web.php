@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Pengelola\Http\Controllers\DashboardController;
 use Modules\Pengelola\Http\Controllers\TiketDestinasiController;
 use Modules\Pengelola\Http\Controllers\DashboardTiketController;
+use Modules\Pengelola\Http\Controllers\JadwalTiketController;
 
 
 // Dashboard khusus pengelola tiket destinasi
@@ -80,3 +81,89 @@ Route::get(
     ->whereNumber('idTiket')
     ->whereIn('jenis', ['foto', 'video'])
     ->name('tiket-destinasi.media');
+
+// =====================================================
+// UC-04 — MENGELOLA JADWAL TIKET (CRUD)
+// =====================================================
+
+Route::middleware(['auth', 'role:pengelola'])
+    ->prefix('pengelola/jadwal-tiket')
+    ->name('pengelola.jadwal-tiket.')
+    ->controller(JadwalTiketController::class)
+    ->group(function () {
+
+        // Read — Daftar tiket destinasi
+        Route::get(
+            '/',
+            'getDaftarTiketDestinasi'
+        )->name('index');
+
+        // Read — Daftar jadwal mingguan
+        Route::get(
+            '/{idTiketDestinasi}',
+            'getDaftarJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->name('jadwal');
+
+        // Create — Formulir tambah jadwal
+        Route::get(
+            '/{idTiketDestinasi}/tambah',
+            'formulirTambahJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->name('tambah');
+
+        // Create — Menyimpan jadwal
+        Route::post(
+            '/{idTiketDestinasi}',
+            'tambahJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->name('simpan');
+
+        // Read — Detail jadwal
+        Route::get(
+            '/{idTiketDestinasi}/{idJadwal}',
+            'lihatDetailJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->whereNumber('idJadwal')
+            ->name('detail');
+
+        // Update — Formulir perubahan jadwal
+        Route::get(
+            '/{idTiketDestinasi}/{idJadwal}/ubah',
+            'formulirUbahJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->whereNumber('idJadwal')
+            ->name('ubah');
+
+        // Update — Menyimpan perubahan jadwal
+        Route::put(
+            '/{idTiketDestinasi}/{idJadwal}',
+            'ubahJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->whereNumber('idJadwal')
+            ->name('update');
+
+        // Delete — Konfirmasi penghapusan
+        Route::get(
+            '/{idTiketDestinasi}/{idJadwal}/hapus',
+            'periksaPenghapusan'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->whereNumber('idJadwal')
+            ->name('konfirmasi-hapus');
+
+        // Delete — Memproses penghapusan
+        Route::delete(
+            '/{idTiketDestinasi}/{idJadwal}',
+            'hapusJadwal'
+        )
+            ->whereNumber('idTiketDestinasi')
+            ->whereNumber('idJadwal')
+            ->name('hapus');
+    });

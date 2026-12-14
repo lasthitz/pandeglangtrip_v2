@@ -6,12 +6,41 @@ use Illuminate\Database\Eloquent\Model;
 
 class DestinationTicketSchedule extends Model
 {
-    protected $fillable = ['destination_ticket_id', 'visit_date', 'open_time', 'close_time', 'quota', 'remaining_quota', 'is_active'];
+    
+    protected $fillable = [
+        'destination_ticket_id',
+        'visit_date',
+        'open_time',
+        'close_time',
+        'quota',
+        'remaining_quota',
+        'is_active',
+
+        // Integrasi UC-04
+        'id_jadwal',
+        'kuota_dewasa',
+        'kuota_anak',
+        'sisa_kuota_dewasa',
+        'sisa_kuota_anak',
+    ];
+
 
     protected function casts(): array
-    {
-        return ['visit_date' => 'date', 'quota' => 'integer', 'remaining_quota' => 'integer', 'is_active' => 'boolean'];
-    }
+{
+    return [
+        'visit_date' => 'date',
+        'quota' => 'integer',
+        'remaining_quota' => 'integer',
+        'is_active' => 'boolean',
+
+        // Integrasi UC-04
+        'id_jadwal' => 'integer',
+        'kuota_dewasa' => 'integer',
+        'kuota_anak' => 'integer',
+        'sisa_kuota_dewasa' => 'integer',
+        'sisa_kuota_anak' => 'integer',
+    ];
+}
 
     public function product()
     {

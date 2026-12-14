@@ -524,26 +524,31 @@ class TiketDestinasiController extends Controller
             );
     }
         // Memvalidasi jadwal operasional dan kuota harian
-    private function validasiJadwalDanKuota(
-        DestinationTicket $destinasi
-    ): void {
-        $jadwalTersedia = $destinasi->schedules()
-            ->where('is_active', true)
-            ->whereDate('visit_date', '>=', now()->toDateString())
-            ->whereColumn('open_time', '<', 'close_time')
-            ->where('quota', '>', 0)
-            ->where('remaining_quota', '>', 0)
-            ->whereColumn('remaining_quota', '<=', 'quota')
-            ->exists();
+private function validasiJadwalDanKuota(
+    DestinationTicket $destinasi
+): void {
 
-        if (!$jadwalTersedia) {
-            throw ValidationException::withMessages([
-                'jadwal' =>
-                    'Lengkapi jadwal operasional dan kuota harian '
-                    . 'melalui menu Kelola Jadwal Tiket.',
-            ]);
-        }
+    // Sinkronisasi otomatis jadwal UC-04
+    app(\Modules\Pengelola\Services\JadwalTiketService::class)
+        ->sinkronisasiJadwal($destinasi);
+
+    $jadwalTersedia = $destinasi->schedules()
+        ->where('is_active', true)
+        ->whereDate('visit_date', '>=', now()->toDateString())
+        ->whereColumn('open_time', '<', 'close_time')
+        ->where('quota', '>', 0)
+        ->where('remaining_quota', '>', 0)
+        ->whereColumn('remaining_quota', '<=', 'quota')
+        ->exists();
+
+    if (!$jadwalTersedia) {
+        throw ValidationException::withMessages([
+            'jadwal' =>
+                'Lengkapi jadwal operasional dan kuota harian '
+                . 'melalui menu Kelola Jadwal Tiket.',
+        ]);
     }
+}
 
     // Memvalidasi persyaratan publikasi destinasi
     private function validasiPublikasi(
