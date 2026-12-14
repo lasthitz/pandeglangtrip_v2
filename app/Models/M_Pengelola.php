@@ -13,6 +13,7 @@ class M_Pengelola extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'user_id',
         'nama_lengkap',
         'email',
         'password',
@@ -59,6 +60,16 @@ class M_Pengelola extends Model
             M_DokumenKewenangan::class,
             'id_pengelola',
             'id_pengelola'
+        );
+    }
+
+    // Relasi dengan akun autentikasi pengguna (UC-02)
+    public function user()
+    {
+        return $this->belongsTo(
+            User::class,
+            'user_id',
+            'id'
         );
     }
 }

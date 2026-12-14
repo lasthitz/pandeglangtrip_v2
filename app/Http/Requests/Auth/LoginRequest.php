@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\M_Pengelola;
+use Modules\Auth\Http\Controllers\LoginController;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,11 +40,45 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
-    public function authenticate(): void
-    {
-        $this->ensureIsNotRateLimited();
+   
+public function authenticate(): void
+{
+    $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+    $email = strtolower(trim($this->input('email')));
+
+    $pengelola = M_Pengelola::cariPengelolaByEmail($email);
+
+    if ($pengelola) {
+        try {
+            $user = app(LoginController::class)->prosesLogin(
+                $email,
+                $this->input('password')
+            );
+
+            Auth::guard('web')->login(
+                $user,
+                $this->boolean('remember')
+            );
+
+        } catch (ValidationException $e) {
+    RateLimiter::hit($this->throttleKey());
+
+    throw $e;
+
+} catch (\Throwable $e) {
+    report($e);
+
+    throw ValidationException::withMessages([
+        'email' => 'Autentikasi gagal. Silakan coba kembali.',
+    ]);
+}
+
+    } else {
+        if (!Auth::attempt(
+            $this->only('email', 'password'),
+            $this->boolean('remember')
+        )) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -50,8 +86,30 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        $user = Auth::user();
+
+        $pengelolaTerhubung = M_Pengelola::where(
+            'user_id',
+            $user->id
+        )->first();
+
+        if (
+            $pengelolaTerhubung &&
+            $pengelolaTerhubung->status_akun !== 'approved'
+        ) {
+            Auth::guard('web')->logout();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun pengelola belum aktif.',
+            ]);
+        }
     }
+
+    RateLimiter::clear($this->throttleKey());
+}
+
 
     /**
      * Ensure the login request is not rate limited.
