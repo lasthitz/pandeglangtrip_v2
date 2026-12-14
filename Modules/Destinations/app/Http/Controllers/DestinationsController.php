@@ -21,7 +21,7 @@ class DestinationsController extends Controller
 
     public function show(DestinationTicket $product)
     {
-        abort_unless($product->is_active, 404);
+        abort_unless($product->isAvailableToPublic(), 404);
         $product->load('owner.pengelolaProfile');
         $schedules = $product->schedules()->available()->orderBy('visit_date')->get();
         $reviews = $product->reviews()->with('user')->latest()->paginate(5);

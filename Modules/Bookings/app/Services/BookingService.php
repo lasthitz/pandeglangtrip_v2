@@ -18,8 +18,21 @@ class BookingService
 
         return DB::transaction(function () use ($user, $product, $scheduleId, $quantity) {
             $product = $product->newQuery()->lockForUpdate()->findOrFail($product->id);
+            // Validasi bawaan kelompok
             if (! $product->is_active) {
-                throw ValidationException::withMessages(['product' => 'Produk tidak aktif.']);
+                throw ValidationException::withMessages([
+                    'product' => 'Produk tidak aktif.'
+                ]);
+            }
+
+            // Validasi tambahan khusus UC-03
+            if (
+                $product instanceof DestinationTicket
+                && !$product->isAvailableToPublic()
+            ) {
+                throw ValidationException::withMessages([
+                    'product' => 'Destinasi belum dipublikasikan.'
+                ]);
             }
             $schedule = $product->schedules()->lockForUpdate()->findOrFail($scheduleId);
             if (! $schedule->isBookable()) {
