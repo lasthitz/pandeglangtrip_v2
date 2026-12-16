@@ -1075,12 +1075,30 @@ private function validasiJadwalDanKuota(
             404
         );
 
-        return response()->file(
-            Storage::disk('local')->path($path),
-            [
-                'Cache-Control' => 'private, no-store',
-                'X-Content-Type-Options' => 'nosniff',
-            ]
-        );
+       
+if ($jenis === 'foto') {
+
+    return response(
+        Storage::disk('local')->get($path),
+        200,
+        [
+            'Content-Type' => Storage::disk('local')
+                ->mimeType($path),
+
+            'Cache-Control' => 'private, no-store',
+
+            'X-Content-Type-Options' => 'nosniff',
+        ]
+    );
+}
+
+return response()->file(
+    Storage::disk('local')->path($path),
+    [
+        'Cache-Control' => 'private, no-store',
+        'X-Content-Type-Options' => 'nosniff',
+    ]
+);
+
     }
 }
