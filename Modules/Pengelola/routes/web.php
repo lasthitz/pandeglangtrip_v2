@@ -5,6 +5,7 @@ use Modules\Pengelola\Http\Controllers\DashboardController;
 use Modules\Pengelola\Http\Controllers\TiketDestinasiController;
 use Modules\Pengelola\Http\Controllers\DashboardTiketController;
 use Modules\Pengelola\Http\Controllers\JadwalTiketController;
+use Modules\Pengelola\Http\Controllers\TanggapanUlasanController;
 
 
 // Dashboard khusus pengelola tiket destinasi
@@ -165,5 +166,113 @@ Route::middleware(['auth', 'role:pengelola'])
         )
             ->whereNumber('idTiketDestinasi')
             ->whereNumber('idJadwal')
+            ->name('hapus');
+    });
+    // =====================================================
+// UC-06 — MENGELOLA TANGGAPAN ULASAN (CRUD)
+// =====================================================
+
+Route::middleware(['auth', 'role:pengelola'])
+    ->prefix('pengelola/tanggapan-ulasan')
+    ->name('pengelola.tanggapan-ulasan.')
+    ->controller(TanggapanUlasanController::class)
+    ->group(function () {
+
+        // Read — Daftar ulasan destinasi
+        Route::get(
+            '/',
+            'aksesPengelolaan'
+        )->name('index');
+
+        // Pencarian dan filter ulasan
+        Route::get(
+            '/filter',
+            'filterUlasan'
+        )->name('filter');
+
+        // Read — Daftar histori ulasan
+        Route::get(
+            '/histori',
+            'daftarHistori'
+        )->name('histori');
+
+        // Read — Detail histori ulasan
+        Route::get(
+            '/histori/{idUlasan}',
+            'lihatHistori'
+        )
+            ->whereNumber('idUlasan')
+            ->name('detail-histori');
+
+        // Read — Detail ulasan
+        Route::get(
+            '/{idUlasan}',
+            'lihatUlasan'
+        )
+            ->whereNumber('idUlasan')
+            ->name('detail');
+
+        // Read — Riwayat percakapan
+        Route::get(
+            '/{idUlasan}/percakapan',
+            'lihatTanggapan'
+        )
+            ->whereNumber('idUlasan')
+            ->name('percakapan');
+
+        // Create — Formulir tambah tanggapan
+        Route::get(
+            '/{idUlasan}/tambah',
+            'formulirTambahTanggapan'
+        )
+            ->whereNumber('idUlasan')
+            ->name('tambah');
+
+        // Create — Simpan tanggapan pertama
+        Route::post(
+            '/{idUlasan}/tanggapan',
+            'tambahTanggapan'
+        )
+            ->whereNumber('idUlasan')
+            ->name('simpan');
+
+        // Create — Simpan balasan lanjutan
+        Route::post(
+            '/{idUlasan}/balasan',
+            'tambahBalasan'
+        )
+            ->whereNumber('idUlasan')
+            ->name('balasan');
+
+        // Update — Formulir ubah tanggapan
+        Route::get(
+            '/pesan/{idPesan}/ubah',
+            'formulirUbahTanggapan'
+        )
+            ->whereNumber('idPesan')
+            ->name('ubah');
+
+        // Update — Simpan perubahan tanggapan
+        Route::put(
+            '/pesan/{idPesan}',
+            'ubahTanggapan'
+        )
+            ->whereNumber('idPesan')
+            ->name('update');
+
+        // Delete — Konfirmasi penghapusan
+        Route::get(
+            '/pesan/{idPesan}/hapus',
+            'periksaPenghapusan'
+        )
+            ->whereNumber('idPesan')
+            ->name('konfirmasi-hapus');
+
+        // Delete — Memproses penghapusan tanggapan
+        Route::delete(
+            '/pesan/{idPesan}',
+            'hapusTanggapan'
+        )
+            ->whereNumber('idPesan')
             ->name('hapus');
     });

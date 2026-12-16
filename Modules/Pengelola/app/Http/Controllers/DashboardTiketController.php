@@ -7,7 +7,7 @@ use App\Models\Booking;
 use App\Models\DestinationTicket;
 use App\Models\DestinationTicketSchedule;
 use App\Models\M_Pengelola;
-use App\Models\Review;
+use App\Models\M_UlasanWisata;
 use Illuminate\Http\Request;
 
 class DashboardTiketController extends Controller
@@ -123,13 +123,21 @@ class DashboardTiketController extends Controller
                 ->sum('remaining_quota'),
         ];
 
-        // Mengambil ulasan destinasi milik pengelola
-        $ulasan = Review::query()
-            ->where('reviewable_type', 'destination')
-            ->whereIn(
-                'reviewable_id',
-                (clone $destinasi)->select('id')
-            );
+        // Mengambil ulasan aktif destinasi milik pengelola
+        $ulasan = M_UlasanWisata::query()
+            ->whereHas('pemesanan', function ($query) use (
+                $idDestinasi
+            ) {
+
+                $query->where(
+                    'bookable_type',
+                    'destination'
+                )
+                    ->whereIn(
+                        'bookable_id',
+                        $idDestinasi
+                    );
+            });
 
         // Ringkasan ulasan wisata
         $ringkasanUlasan = [
