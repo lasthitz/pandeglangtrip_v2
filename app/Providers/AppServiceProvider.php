@@ -17,8 +17,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (config('database.default') !== 'mysql' || config('database.connections.mysql.database') !== 'pandeglangtrip_v2') {
-            throw new \RuntimeException('PandeglangTrip requires MySQL database pandeglangtrip_v2.');
+        if (config('database.default') !== 'mysql' || ! in_array(config('database.connections.mysql.database'), ['pandeglangtrip_v2', 'pandeglangtrip'], true)) {
+            throw new \RuntimeException('PandeglangTrip requires MySQL database pandeglangtrip_v2 or pandeglangtrip.');
         }
         Relation::enforceMorphMap([
             'user' => User::class,

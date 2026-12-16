@@ -234,4 +234,64 @@ class DealsCouponTest extends TestCase
         $this->assertEquals($initialQuota - 1, $tourSchedule->fresh()->remaining_quota);
         $this->assertEquals('USED', $wisatawan->fresh()->coupon_status);
     }
+
+    public function test_public_homepage_deals_get_app_and_web_coupon_claim_and_checkout(): void
+    {
+        $this->withoutVite();
+
+        // Guest dapat melihat halaman utama (sebelum login) beserta Deals & Unduh App
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('OVO50K')
+            ->assertSee('Masuk untuk Klaim')
+            ->assertSee('Unduh App')
+            ->assertSee('/mobile');
+
+        // Halaman publik /deals beserta filter berfungsi normal
+        $this->get('/deals')
+            ->assertOk()
+            ->assertSee('OVO50K')
+            ->assertSee('PANTAI20');
+
+        $this->get('/deals?applies_to=ALL&payment_method=OVO')
+            ->assertOk()
+            ->assertSee('OVO50K');
+
+        // Guest mencoba POST klaim langsung -> diarahkan ke login
+        $ovoCoupon = Coupon::where('code', 'OVO50K')->firstOrFail();
+        $this->post(route('deals.claim', $ovoCoupon))
+            ->assertRedirect(route('login'));
+
+        // Wisatawan yang login dapat mengklaim kupon via web dan menerapkannya saat checkout web
+        $wisatawan = User::where('role', 'wisatawan')->firstOrFail();
+
+        $this->actingAs($wisatawan)
+            ->from('/deals')
+            ->post(route('deals.claim', $ovoCoupon))
+            ->assertRedirect('/deals');
+
+        $wisatawan->refresh();
+        $this->assertEquals($ovoCoupon->id, $wisatawan->coupon_id);
+        $this->assertEquals('CLAIMED', $wisatawan->coupon_status);
+
+        $tour = TourPackage::where('name', 'Ujung Kulon Explorer')->firstOrFail();
+        $tourSchedule = $tour->schedules()->firstOrFail();
+
+        $response = $this->actingAs($wisatawan)->post(route('bookings.tours.store', $tour), [
+            'schedule_id' => $tourSchedule->id,
+            'quantity' => 1,
+            'coupon_id' => $ovoCoupon->id,
+        ]);
+
+        $response->assertRedirect();
+        $paymentUrl = $response->headers->get('Location');
+        $this->assertNotNull($paymentUrl);
+
+        $this->actingAs($wisatawan)
+            ->get($paymentUrl)
+            ->assertOk()
+            ->assertSee('OVO50K')
+            ->assertSee('50.000')
+            ->assertSee('700.000');
+    }
 }

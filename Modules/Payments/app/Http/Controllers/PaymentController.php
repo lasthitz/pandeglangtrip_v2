@@ -15,7 +15,7 @@ class PaymentController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 404);
 
-        return $booking->load(['bookable', 'schedule', 'payment']);
+        return $booking->load(['bookable', 'schedule', 'payment', 'coupon']);
     }
 
     public function show(Request $request, Booking $booking)

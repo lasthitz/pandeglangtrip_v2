@@ -12,8 +12,18 @@ class BookingController extends Controller
 {
     private function store(Request $request, DestinationTicket|TourPackage $product, BookingService $service)
     {
-        $data = $request->validate(['schedule_id' => 'required|integer|min:1', 'quantity' => 'required|integer|min:1|max:10000']);
-        $booking = $service->create($request->user(), $product, (int) $data['schedule_id'], (int) $data['quantity']);
+        $data = $request->validate([
+            'schedule_id' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1|max:10000',
+            'coupon_id' => 'nullable|integer|exists:coupons,id',
+        ]);
+        $booking = $service->create(
+            $request->user(),
+            $product,
+            (int) $data['schedule_id'],
+            (int) $data['quantity'],
+            isset($data['coupon_id']) ? (int) $data['coupon_id'] : null,
+        );
 
         return redirect()->route('payments.show', $booking)->with('status', 'Pemesanan dibuat. Selesaikan simulasi pembayaran untuk mengonfirmasi kuota.');
     }
