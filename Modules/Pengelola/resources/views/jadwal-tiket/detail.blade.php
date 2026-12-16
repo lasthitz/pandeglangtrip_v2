@@ -1,4 +1,3 @@
-
 @extends('layouts.pengelola')
 
 @section('page-title', 'Detail Jadwal Tiket')
@@ -6,18 +5,120 @@
 @section('manager-content')
 
 @php
-    $kuotaDewasa = (int) $detailJadwal->kuota_dewasa;
-    $kuotaAnak = (int) $detailJadwal->kuota_anak;
+       $totalKuota = (int) $detailJadwal->total_kuota;
 
-    $totalKuota = $kuotaDewasa + $kuotaAnak;
+    // Informasi periode tanggal jadwal
+    $jadwalLama =
+        !$detailJadwal->tanggal_mulai
+        || !$detailJadwal->tanggal_berakhir;
 
-    $persentaseDewasa = $totalKuota > 0
-        ? ($kuotaDewasa / $totalKuota) * 100
-        : 0;
+    $tanggalMulai = $jadwalLama
+        ? null
+        : \Carbon\CarbonImmutable::parse(
+            $detailJadwal->tanggal_mulai->format('Y-m-d'),
+            'Asia/Jakarta'
+        )->startOfDay();
 
-    $persentaseAnak = $totalKuota > 0
-        ? ($kuotaAnak / $totalKuota) * 100
-        : 0;
+    $tanggalBerakhir = $jadwalLama
+        ? null
+        : \Carbon\CarbonImmutable::parse(
+            $detailJadwal->tanggal_berakhir->format('Y-m-d'),
+            'Asia/Jakarta'
+        )->startOfDay();
+
+    $durasiPeriode = $jadwalLama
+        ? null
+        : (int) $tanggalMulai->diffInDays(
+            $tanggalBerakhir
+        ) + 1;
+
+    $daftarHari = [
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu',
+        7 => 'Minggu',
+    ];
+
+    $tanggalKunjungan = null;
+
+    // Menentukan tanggal sesuai hari operasional
+    if (
+        !$jadwalLama
+        && $durasiPeriode >= 1
+        && $durasiPeriode <= 7
+    ) {
+
+        for (
+            $tanggal = $tanggalMulai;
+            $tanggal->lessThanOrEqualTo($tanggalBerakhir);
+            $tanggal = $tanggal->addDay()
+        ) {
+
+            if (
+                $daftarHari[$tanggal->dayOfWeekIso]
+                === $detailJadwal->hari_operasional
+            ) {
+                $tanggalKunjungan = $tanggal;
+                break;
+            }
+        }
+    }
+
+    $sekarang = \Carbon\CarbonImmutable::now(
+        'Asia/Jakarta'
+    );
+
+    $statusJadwal = 'Jadwal Lama';
+
+    $kelasStatus = 'status-old';
+
+    if (!$jadwalLama && !$tanggalKunjungan) {
+
+        $statusJadwal = 'Perlu Penyesuaian';
+
+    } elseif ($tanggalKunjungan) {
+
+        $waktuTutup = $tanggalKunjungan
+            ->setTimeFromTimeString(
+                $detailJadwal->jam_tutup
+            );
+
+        $waktuBuka = $tanggalKunjungan
+            ->setTimeFromTimeString(
+                $detailJadwal->jam_buka
+            );
+
+        if ($waktuTutup->lessThanOrEqualTo($sekarang)) {
+
+            $statusJadwal = 'Selesai';
+
+            $kelasStatus = 'status-closed';
+
+        } elseif ($waktuBuka->greaterThan($sekarang)) {
+
+            $statusJadwal = 'Akan Datang';
+
+            $kelasStatus = 'status-open';
+
+        } else {
+
+            $statusJadwal = 'Beroperasi';
+
+            $kelasStatus = 'status-open';
+        }
+    }
+
+    $parameterDestinasi = [
+        'idTiketDestinasi' => $tiketDestinasi->id,
+    ];
+
+    $parameterJadwal = [
+        'idTiketDestinasi' => $tiketDestinasi->id,
+        'idJadwal' => $detailJadwal->id_jadwal,
+    ];
 @endphp
 
 <style>
@@ -71,8 +172,8 @@
     .uc04-detail .eyebrow {
         color: #E5D1A5;
         font-size: 11px;
-        font-weight: 700;
         letter-spacing: 2px;
+        font-weight: 700;
         margin-bottom: 12px;
     }
 
@@ -215,16 +316,36 @@
         color: var(--emerald);
     }
 
+    .uc04-detail .date-value {
+        font-size: 13px;
+        color: #526D5D;
+        margin-top: 7px;
+        font-weight: 600;
+    }
+
     .uc04-detail .operational-status {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        background: #E6F5EC;
-        color: #176B53;
         border-radius: 30px;
         padding: 8px 13px;
         font-size: 11px;
         font-weight: 600;
+    }
+
+    .uc04-detail .status-open {
+        background: #E6F5EC;
+        color: #176B53;
+    }
+
+    .uc04-detail .status-closed {
+        background: #EDF0EE;
+        color: #758078;
+    }
+
+    .uc04-detail .status-old {
+        background: #FAF3E4;
+        color: #96763C;
     }
 
     .uc04-detail .status-dot {
@@ -232,6 +353,21 @@
         height: 7px;
         background: currentColor;
         border-radius: 50%;
+    }
+
+    .uc04-detail .period-box {
+        background: #F8FAF8;
+        border: 1px solid var(--border);
+        padding: 18px 20px;
+        border-radius: 13px;
+        margin-bottom: 24px;
+    }
+
+    .uc04-detail .period-heading {
+        color: var(--emerald);
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 9px;
     }
 
     .uc04-detail .time-card {
@@ -484,7 +620,8 @@
         }
 
         .uc04-detail .time-card,
-        .uc04-detail .quota-card {
+        .uc04-detail .quota-card,
+        .uc04-detail .period-box {
             padding: 16px;
         }
 
@@ -497,8 +634,17 @@
             padding: 18px;
         }
 
-        .uc04-detail .action-panel a {
+        .uc04-detail .action-panel a,
+        .uc04-detail .action-panel > div {
             width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .uc04-detail .btn-edit,
+        .uc04-detail .btn-delete,
+        .uc04-detail .btn-back {
+            transition: none;
         }
     }
 </style>
@@ -509,7 +655,7 @@
     <a
         href="{{ route(
             'pengelola.jadwal-tiket.jadwal',
-            ['idTiketDestinasi' => $tiketDestinasi->id]
+            $parameterDestinasi
         ) }}"
         class="back-link"
     >
@@ -529,9 +675,9 @@
         </h1>
 
         <p class="hero-description">
-            Lihat informasi hari operasional,
-            jam kunjungan, dan kapasitas tiket
-            destinasi wisata Anda.
+            Lihat informasi periode tanggal,
+            hari operasional, jam kunjungan,
+            dan kapasitas tiket destinasi wisata Anda.
         </p>
 
         <div class="hero-destination">
@@ -557,7 +703,9 @@
             <div>
 
                 <div class="destination-name">
+
                     {{ $tiketDestinasi->name }}
+
                 </div>
 
                 <div class="destination-location">
@@ -570,7 +718,9 @@
                 </div>
 
                 <span class="destination-status">
+
                     {{ $tiketDestinasi->status_publikasi }}
+
                 </span>
 
             </div>
@@ -599,10 +749,29 @@
             <ul class="mb-0 ps-4">
 
                 @foreach($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
 
             </ul>
+
+        </div>
+
+    @endif
+
+    {{-- Informasi Jadwal Lama --}}
+    @if($jadwalLama)
+
+        <div class="alert alert-warning rounded-3 mb-4">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Jadwal ini masih menggunakan pengaturan lama
+            dan belum memiliki periode tanggal.
+
+            Gunakan menu Ubah Jadwal untuk menyesuaikan
+            periode maksimal 7 hari kalender.
 
         </div>
 
@@ -628,13 +797,15 @@
                         </h2>
 
                         <p class="section-description">
-                            Hari dan jam kunjungan destinasi.
+                            Periode tanggal, hari,
+                            dan jam kunjungan destinasi.
                         </p>
 
                     </div>
 
                 </div>
 
+                {{-- Hari dan Tanggal Kunjungan --}}
                 <div class="day-highlight">
 
                     <div>
@@ -644,21 +815,108 @@
                         </div>
 
                         <div class="day-value">
+
                             {{ $detailJadwal->hari_operasional }}
+
+                        </div>
+
+                        <div class="date-value">
+
+                            @if($tanggalKunjungan)
+
+                                <i class="bi bi-calendar3 me-1">
+                                </i>
+
+                                {{ $tanggalKunjungan
+                                    ->locale('id')
+                                    ->translatedFormat('d F Y') }}
+
+                            @else
+
+                                Tanggal belum ditentukan
+
+                            @endif
+
                         </div>
 
                     </div>
 
-                    <span class="operational-status">
+                    <span
+                        class="operational-status
+                               {{ $kelasStatus }}"
+                    >
 
                         <span class="status-dot"></span>
 
-                        Terjadwal
+                        {{ $statusJadwal }}
 
                     </span>
 
                 </div>
 
+                {{-- Informasi Periode --}}
+                <div class="period-box">
+
+                    <div class="period-heading">
+
+                        <i class="bi bi-calendar-range me-2">
+                        </i>
+
+                        Periode Jadwal
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span class="information-label">
+                            Tanggal Mulai
+                        </span>
+
+                        <span class="information-value">
+
+                            {{ $tanggalMulai
+                                ? $tanggalMulai->format('d/m/Y')
+                                : 'Belum ditentukan' }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span class="information-label">
+                            Tanggal Berakhir
+                        </span>
+
+                        <span class="information-value">
+
+                            {{ $tanggalBerakhir
+                                ? $tanggalBerakhir->format('d/m/Y')
+                                : 'Belum ditentukan' }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span class="information-label">
+                            Durasi Periode
+                        </span>
+
+                        <span class="information-value">
+
+                            {{ $durasiPeriode !== null
+                                ? $durasiPeriode . ' hari kalender'
+                                : '—' }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {{-- Jam Operasional --}}
                 <div class="row g-3">
 
                     <div class="col-6">
@@ -725,7 +983,7 @@
 
         </div>
 
-        {{-- Informasi Kapasitas --}}
+                {{-- Informasi Kapasitas --}}
         <div class="col-12 col-xl-6">
 
             <section class="detail-panel">
@@ -743,79 +1001,23 @@
                         </h2>
 
                         <p class="section-description">
-                            Pembagian kapasitas pengunjung.
+                            Informasi jumlah tiket yang ditetapkan
+                            pada hari operasional ini.
                         </p>
 
                     </div>
 
                 </div>
 
-                <div class="row g-3">
-
-                    <div class="col-6">
-
-                        <div class="quota-card">
-
-                            <div class="quota-icon">
-                                <i class="bi bi-person"></i>
-                            </div>
-
-                            <div class="value-label">
-                                Kuota Dewasa
-                            </div>
-
-                            <div class="quota-value">
-
-                                {{ number_format(
-                                    $kuotaDewasa,
-                                    0, ',', '.'
-                                ) }}
-
-                            </div>
-
-                            <div class="quota-unit">
-                                Tiket per hari
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="quota-card">
-
-                            <div class="quota-icon gold">
-                                <i class="bi bi-person-heart"></i>
-                            </div>
-
-                            <div class="value-label">
-                                Kuota Anak
-                            </div>
-
-                            <div class="quota-value">
-
-                                {{ number_format(
-                                    $kuotaAnak,
-                                    0, ',', '.'
-                                ) }}
-
-                            </div>
-
-                            <div class="quota-unit">
-                                Tiket per hari
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+                {{-- Total Kapasitas --}}
                 <div class="capacity-total">
 
+                    <div class="quota-icon gold">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+
                     <div class="total-label">
-                        Total Kapasitas Harian
+                        Total Kuota Tiket Harian
                     </div>
 
                     <div class="total-value">
@@ -831,57 +1033,32 @@
 
                     </div>
 
-                    <div
-                        class="capacity-progress"
-                        role="img"
-                        aria-label="Komposisi kapasitas tiket dewasa dan anak"
-                    >
-
-                        <div
-                            class="progress-adult"
-                            style="width: {{ $persentaseDewasa }}%"
-                        ></div>
-
-                        <div
-                            class="progress-child"
-                            style="width: {{ $persentaseAnak }}%"
-                        ></div>
-
+                    <div class="quota-unit">
+                        Kapasitas seluruh pengunjung
+                        dalam satu hari operasional.
                     </div>
 
-                    <div class="progress-legend">
+                </div>
 
-                        <span>
+                {{-- Ketentuan Kapasitas --}}
+                <div class="notice">
 
-                            <span
-                                class="legend-dot"
-                                style="background:#176B53;"
-                            ></span>
+                    <i class="bi bi-info-circle"></i>
 
-                            Dewasa
+                    <div>
 
-                            ({{ number_format(
-                                $persentaseDewasa,
-                                0, ',', '.'
-                            ) }}%)
+                        <div class="notice-title">
+                            Ketentuan Kapasitas
+                        </div>
 
-                        </span>
+                        <p class="notice-text">
 
-                        <span>
+                            Kuota yang ditampilkan merupakan
+                            kapasitas awal pada jadwal ini,
+                            bukan sisa kuota tiket yang tersedia
+                            untuk pemesanan wisatawan.
 
-                            <span
-                                class="legend-dot"
-                                style="background:#C5A467;"
-                            ></span>
-
-                            Anak
-
-                            ({{ number_format(
-                                $persentaseAnak,
-                                0, ',', '.'
-                            ) }}%)
-
-                        </span>
+                        </p>
 
                     </div>
 
@@ -899,7 +1076,10 @@
                 <div class="section-header">
 
                     <div class="section-icon">
-                        <i class="bi bi-clock-history"></i>
+
+                        <i class="bi bi-clock-history">
+                        </i>
+
                     </div>
 
                     <div>
@@ -928,6 +1108,7 @@
                             ? $detailJadwal->created_at
                                 ->copy()
                                 ->timezone('Asia/Jakarta')
+                                ->locale('id')
                                 ->translatedFormat('d F Y, H:i')
                                 . ' WIB'
                             : '—' }}
@@ -948,6 +1129,7 @@
                             ? $detailJadwal->updated_at
                                 ->copy()
                                 ->timezone('Asia/Jakarta')
+                                ->locale('id')
                                 ->translatedFormat('d F Y, H:i')
                                 . ' WIB'
                             : '—' }}
@@ -970,17 +1152,24 @@
         <div>
 
             <div class="notice-title">
-                Informasi Kapasitas Tiket
+                Ketentuan Jadwal Operasional
             </div>
 
             <p class="notice-text">
 
-                Kuota yang ditampilkan merupakan kapasitas
-                pada pengaturan jadwal operasional mingguan,
-                bukan sisa tiket yang tersedia untuk pemesanan.
+                Jadwal berlaku berdasarkan periode tanggal
+                yang ditentukan pengelola dengan durasi
+                maksimal 7 hari kalender.
 
-                Perubahan dan penghapusan jadwal akan melalui
-                pemeriksaan keterkaitan pemesanan wisatawan.
+                Sistem tidak memperpanjang jadwal
+                secara otomatis.
+
+                Pengelola perlu menambahkan jadwal baru
+                untuk periode berikutnya.
+
+                Perubahan dan penghapusan jadwal akan
+                melalui pemeriksaan keterkaitan
+                dengan pemesanan wisatawan.
 
             </p>
 
@@ -994,15 +1183,15 @@
         <a
             href="{{ route(
                 'pengelola.jadwal-tiket.jadwal',
-                [
-                    'idTiketDestinasi' =>
-                        $tiketDestinasi->id
-                ]
+                $parameterDestinasi
             ) }}"
             class="btn-back"
         >
+
             <i class="bi bi-arrow-left"></i>
+
             Kembali
+
         </a>
 
         <div class="d-flex flex-wrap gap-2">
@@ -1011,36 +1200,30 @@
             <a
                 href="{{ route(
                     'pengelola.jadwal-tiket.konfirmasi-hapus',
-                    [
-                        'idTiketDestinasi' =>
-                            $tiketDestinasi->id,
-
-                        'idJadwal' =>
-                            $detailJadwal->id_jadwal
-                    ]
+                    $parameterJadwal
                 ) }}"
                 class="btn-delete"
             >
+
                 <i class="bi bi-trash3"></i>
+
                 Hapus Jadwal
+
             </a>
 
             {{-- Ubah Jadwal --}}
             <a
                 href="{{ route(
                     'pengelola.jadwal-tiket.ubah',
-                    [
-                        'idTiketDestinasi' =>
-                            $tiketDestinasi->id,
-
-                        'idJadwal' =>
-                            $detailJadwal->id_jadwal
-                    ]
+                    $parameterJadwal
                 ) }}"
                 class="btn-edit"
             >
+
                 <i class="bi bi-pencil-square"></i>
+
                 Ubah Jadwal
+
             </a>
 
         </div>

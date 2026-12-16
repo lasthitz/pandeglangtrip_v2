@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\DestinationTicket;
 use App\Models\M_JadwalTiket;
 use App\Models\M_Pengelola;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Pengelola\Services\JadwalTiketService;
 
@@ -34,14 +36,13 @@ class JadwalTiketController extends Controller
     private function validasiHakAkses(
         Request $request,
         int $idTiketDestinasi
-    ): DestinationTicket
-    {
+    ): DestinationTicket {
+
         $idPengelola = $this->periksaSesiAkun($request);
 
         return DestinationTicket::ownedBy($idPengelola)
             ->findOrFail($idTiketDestinasi);
     }
-
 
     // Menampilkan daftar tiket destinasi milik pengelola
     public function getDaftarTiketDestinasi(Request $request)
@@ -60,11 +61,12 @@ class JadwalTiketController extends Controller
         ]);
     }
 
-    // Menampilkan daftar jadwal operasional mingguan
+    // Menampilkan daftar jadwal operasional
     public function getDaftarJadwal(
         Request $request,
         int $idTiketDestinasi
     ) {
+
         $tiketDestinasi = $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
@@ -74,16 +76,34 @@ class JadwalTiketController extends Controller
             $idTiketDestinasi
         );
 
+        $hariOperasional = M_JadwalTiket::HARI_OPERASIONAL;
+
         $jadwalPerHari = $daftarJadwal
             ->keyBy('hari_operasional');
 
-        $hariOperasional = M_JadwalTiket::HARI_OPERASIONAL;
+        // Mengelompokkan jadwal berdasarkan periode tanggal
+        $jadwalPerPeriode = $daftarJadwal->groupBy(
+            function ($jadwal) {
+
+                if (
+                    !$jadwal->tanggal_mulai
+                    || !$jadwal->tanggal_berakhir
+                ) {
+                    return 'Jadwal Lama';
+                }
+
+                return $jadwal->tanggal_mulai->format('Y-m-d')
+                    . ' sampai '
+                    . $jadwal->tanggal_berakhir->format('Y-m-d');
+            }
+        );
 
         $statistik = [
             'hari_buka' => $jadwalPerHari->count(),
 
             'hari_tutup' => 7 - $jadwalPerHari->count(),
 
+            // Dipertahankan sementara untuk kompatibilitas view lama.
             'kuota_dewasa' => $daftarJadwal
                 ->sum('kuota_dewasa'),
 
@@ -98,6 +118,7 @@ class JadwalTiketController extends Controller
             'tiketDestinasi',
             'daftarJadwal',
             'jadwalPerHari',
+            'jadwalPerPeriode',
             'hariOperasional',
             'statistik'
         ));
@@ -109,6 +130,7 @@ class JadwalTiketController extends Controller
         int $idTiketDestinasi,
         int $idJadwal
     ) {
+
         $tiketDestinasi = $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
@@ -124,12 +146,70 @@ class JadwalTiketController extends Controller
         ));
     }
 
+    // Menghasilkan tanggal sesuai hari operasional
+    private function getTanggalOperasional(
+        array $data
+    ): array {
+
+        $tanggalMulai = CarbonImmutable::parse(
+            $data['tanggal_mulai'],
+            'Asia/Jakarta'
+        )->startOfDay();
+
+        $tanggalBerakhir = CarbonImmutable::parse(
+            $data['tanggal_berakhir'],
+            'Asia/Jakarta'
+        )->startOfDay();
+
+        $hasil = [];
+
+        for (
+            $tanggal = $tanggalMulai;
+            $tanggal->lessThanOrEqualTo($tanggalBerakhir);
+            $tanggal = $tanggal->addDay()
+        ) {
+
+            $hari = M_JadwalTiket::HARI_OPERASIONAL[
+                $tanggal->dayOfWeekIso - 1
+            ];
+
+            if (
+                in_array(
+                    $hari,
+                    $data['hari_operasional'],
+                    true
+                )
+            ) {
+                $hasil[$hari] = $tanggal->toDateString();
+            }
+        }
+
+        return $hasil;
+    }
 
     // Memvalidasi data jadwal operasional
     private function validasiDataJadwal(
         Request $request
     ): array {
+
+        $hariIni = CarbonImmutable::now(
+            'Asia/Jakarta'
+        )->toDateString();
+
         $data = $request->validate([
+
+            'tanggal_mulai' => [
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:' . $hariIni,
+            ],
+
+            'tanggal_berakhir' => [
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:tanggal_mulai',
+            ],
+
             'hari_operasional' => [
                 'required',
                 'array',
@@ -140,7 +220,7 @@ class JadwalTiketController extends Controller
             'hari_operasional.*' => [
                 'required',
                 'distinct',
-                \Illuminate\Validation\Rule::in(
+                Rule::in(
                     M_JadwalTiket::HARI_OPERASIONAL
                 ),
             ],
@@ -156,21 +236,27 @@ class JadwalTiketController extends Controller
                 'after:jam_buka',
             ],
 
-            'kuota_dewasa' => [
+            'kuota_tiket' => [
                 'required',
                 'integer',
-                'min:0',
-                'max:1000000',
-            ],
-
-            'kuota_anak' => [
-                'required',
-                'integer',
-                'min:0',
+                'min:1',
                 'max:1000000',
             ],
 
         ], [
+
+            'tanggal_mulai.required' =>
+                'Tanggal mulai wajib diisi.',
+
+            'tanggal_mulai.after_or_equal' =>
+                'Tanggal mulai tidak boleh sebelum hari ini.',
+
+            'tanggal_berakhir.required' =>
+                'Tanggal berakhir wajib diisi.',
+
+            'tanggal_berakhir.after_or_equal' =>
+                'Tanggal berakhir tidak boleh sebelum tanggal mulai.',
+
             'hari_operasional.required' =>
                 'Pilih minimal satu hari operasional.',
 
@@ -189,46 +275,101 @@ class JadwalTiketController extends Controller
             'jam_tutup.after' =>
                 'Jam tutup harus lebih besar dari jam buka.',
 
-            'kuota_dewasa.required' =>
-                'Kuota tiket dewasa wajib diisi.',
+            'kuota_tiket.required' =>
+                'Kuota tiket wajib diisi.',
 
-            'kuota_anak.required' =>
-                'Kuota tiket anak wajib diisi.',
+            'kuota_tiket.integer' =>
+                'Kuota tiket harus berupa bilangan bulat.',
 
-            'kuota_dewasa.integer' =>
-                'Kuota dewasa harus berupa bilangan bulat.',
+            'kuota_tiket.min' =>
+                'Kuota tiket minimal 1 tiket.',
 
-            'kuota_anak.integer' =>
-                'Kuota anak harus berupa bilangan bulat.',
+            'kuota_tiket.max' =>
+                'Kuota tiket maksimal 1.000.000 tiket.',
 
-            'kuota_dewasa.min' =>
-                'Kuota dewasa tidak boleh negatif.',
-
-            'kuota_anak.min' =>
-                'Kuota anak tidak boleh negatif.',
         ]);
 
+        $tanggalMulai = CarbonImmutable::parse(
+            $data['tanggal_mulai'],
+            'Asia/Jakarta'
+        );
+
+        $tanggalBerakhir = CarbonImmutable::parse(
+            $data['tanggal_berakhir'],
+            'Asia/Jakarta'
+        );
+
+        // Maksimal tujuh hari termasuk tanggal mulai
         if (
-            (int) $data['kuota_dewasa']
-            + (int) $data['kuota_anak'] <= 0
+            $tanggalBerakhir->greaterThan(
+                $tanggalMulai->addDays(6)
+            )
         ) {
+
             throw ValidationException::withMessages([
-                'kuota_dewasa' =>
-                    'Minimal salah satu kuota harus lebih dari nol.',
+                'tanggal_berakhir' =>
+                    'Periode jadwal maksimal 7 hari kalender.',
             ]);
         }
+
+        // Hari yang dipilih harus berada dalam periode
+        $tanggalOperasional = $this->getTanggalOperasional(
+            $data
+        );
+
+        if (
+            count($tanggalOperasional)
+            !== count($data['hari_operasional'])
+        ) {
+
+            throw ValidationException::withMessages([
+                'hari_operasional' =>
+                    'Hari operasional harus berada dalam '
+                    . 'periode tanggal yang dipilih.',
+            ]);
+        }
+
+        // Jadwal tidak boleh sudah melewati jam tutup
+        $sekarang = CarbonImmutable::now('Asia/Jakarta');
+
+        foreach ($tanggalOperasional as $tanggal) {
+
+            $waktuTutup = CarbonImmutable::parse(
+                $tanggal,
+                'Asia/Jakarta'
+            )->setTimeFromTimeString(
+                $data['jam_tutup']
+            );
+
+            if (
+                $waktuTutup->lessThanOrEqualTo($sekarang)
+            ) {
+
+                throw ValidationException::withMessages([
+                    'jam_tutup' =>
+                        'Jadwal tanggal ' . $tanggal
+                        . ' sudah melewati jam operasional.',
+                ]);
+            }
+        }
+
+        $data['kuota_tiket'] = (int) $data['kuota_tiket'];
 
         return $data;
     }
 
-    // Memeriksa duplikasi hari operasional
+    // Memeriksa duplikasi tanggal operasional
     private function validasiDuplikasiJamDanKuota(
         int $idTiketDestinasi,
         array $data,
         ?int $idJadwal = null
     ): void {
 
-        $hariDuplikat = M_JadwalTiket::where(
+        $tanggalBaru = array_values(
+            $this->getTanggalOperasional($data)
+        );
+
+        $daftarJadwal = M_JadwalTiket::where(
             'id_tiket_destinasi',
             $idTiketDestinasi
         )
@@ -244,15 +385,75 @@ class JadwalTiketController extends Controller
                     $idJadwal
                 )
             )
-            ->pluck('hari_operasional');
+            ->get();
 
-        if ($hariDuplikat->isNotEmpty()) {
-            throw ValidationException::withMessages([
-                'hari_operasional' =>
-                    'Jadwal hari '
-                    . $hariDuplikat->implode(', ')
-                    . ' sudah tersedia. Silakan pilih hari lain.',
-            ]);
+        foreach ($daftarJadwal as $jadwal) {
+
+            // Memeriksa jadwal lama berdasarkan tanggal kunjungan
+            if (
+                !$jadwal->tanggal_mulai
+                || !$jadwal->tanggal_berakhir
+            ) {
+
+                $tanggalDuplikat = DB::table(
+                    'destination_ticket_schedules'
+                )
+                    ->where(
+                        'destination_ticket_id',
+                        $idTiketDestinasi
+                    )
+                    ->where(
+                        'id_jadwal',
+                        $jadwal->id_jadwal
+                    )
+                    ->whereIn(
+                        'visit_date',
+                        $tanggalBaru
+                    )
+                    ->pluck('visit_date')
+                    ->toArray();
+
+                if (!empty($tanggalDuplikat)) {
+
+                    throw ValidationException::withMessages([
+                        'hari_operasional' =>
+                            'Jadwal tanggal '
+                            . implode(', ', $tanggalDuplikat)
+                            . ' sudah tersedia.',
+                    ]);
+                }
+
+                continue;
+            }
+
+            $tanggalLama = array_values(
+                $this->getTanggalOperasional([
+                    'tanggal_mulai' =>
+                        $jadwal->tanggal_mulai->format('Y-m-d'),
+
+                    'tanggal_berakhir' =>
+                        $jadwal->tanggal_berakhir->format('Y-m-d'),
+
+                    'hari_operasional' => [
+                        $jadwal->hari_operasional
+                    ],
+                ])
+            );
+
+            $tanggalDuplikat = array_intersect(
+                $tanggalBaru,
+                $tanggalLama
+            );
+
+            if (!empty($tanggalDuplikat)) {
+
+                throw ValidationException::withMessages([
+                    'hari_operasional' =>
+                        'Jadwal tanggal '
+                        . implode(', ', $tanggalDuplikat)
+                        . ' sudah tersedia.',
+                ]);
+            }
         }
     }
 
@@ -261,24 +462,18 @@ class JadwalTiketController extends Controller
         Request $request,
         int $idTiketDestinasi
     ) {
+
         $tiketDestinasi = $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
         );
 
-        $hariTerpakai = $tiketDestinasi
-            ->jadwalTiket()
-            ->pluck('hari_operasional')
-            ->toArray();
-
         $hariOperasional = M_JadwalTiket::HARI_OPERASIONAL;
 
-        $hariTersedia = array_values(
-            array_diff(
-                $hariOperasional,
-                $hariTerpakai
-            )
-        );
+        // Hari dapat digunakan kembali pada periode berbeda
+        $hariTerpakai = [];
+
+        $hariTersedia = $hariOperasional;
 
         return view(
             'pengelola::jadwal-tiket.tambah',
@@ -296,20 +491,20 @@ class JadwalTiketController extends Controller
         Request $request,
         int $idTiketDestinasi
     ) {
+
         $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
         );
 
-        $data = $this->validasiDataJadwal(
-            $request
-        );
+        $data = $this->validasiDataJadwal($request);
 
         DB::transaction(function () use (
             $request,
             $idTiketDestinasi,
             $data
         ) {
+
             $idPengelola = $this->periksaSesiAkun(
                 $request
             );
@@ -328,10 +523,17 @@ class JadwalTiketController extends Controller
             foreach ($data['hari_operasional'] as $hari) {
 
                 M_JadwalTiket::createJadwalPerHari([
+
                     'id_tiket_destinasi' =>
                         $tiketDestinasi->id,
 
                     'hari_operasional' => $hari,
+
+                    'tanggal_mulai' =>
+                        $data['tanggal_mulai'],
+
+                    'tanggal_berakhir' =>
+                        $data['tanggal_berakhir'],
 
                     'jam_buka' =>
                         $data['jam_buka'],
@@ -339,15 +541,16 @@ class JadwalTiketController extends Controller
                     'jam_tutup' =>
                         $data['jam_tutup'],
 
+                    // Satu kuota tiket tanpa kategori usia.
+                    // Kolom lama dipertahankan untuk kompatibilitas.
                     'kuota_dewasa' =>
-                        $data['kuota_dewasa'],
+                        $data['kuota_tiket'],
 
-                    'kuota_anak' =>
-                        $data['kuota_anak'],
+                    'kuota_anak' => 0,
                 ]);
             }
 
-            // Sinkronisasi jadwal kunjungan
+            // Sinkronisasi jadwal sesuai periode
             app(JadwalTiketService::class)
                 ->sinkronisasiJadwal($tiketDestinasi);
 
@@ -370,6 +573,7 @@ class JadwalTiketController extends Controller
         int $idTiketDestinasi,
         int $idJadwal
     ) {
+
         $tiketDestinasi = $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
@@ -381,18 +585,9 @@ class JadwalTiketController extends Controller
 
         $hariOperasional = M_JadwalTiket::HARI_OPERASIONAL;
 
-        $hariTerpakai = $tiketDestinasi
-            ->jadwalTiket()
-            ->where('id_jadwal', '!=', $idJadwal)
-            ->pluck('hari_operasional')
-            ->toArray();
+        $hariTerpakai = [];
 
-        $hariTersedia = array_values(
-            array_diff(
-                $hariOperasional,
-                $hariTerpakai
-            )
-        );
+        $hariTersedia = $hariOperasional;
 
         return view(
             'pengelola::jadwal-tiket.ubah',
@@ -406,62 +601,102 @@ class JadwalTiketController extends Controller
         );
     }
 
-    // Validasi dampak perubahan terhadap pemesanan
+    // Validasi perubahan terhadap pemesanan
     private function validasiPerubahanHariJamDanKuota(
         DestinationTicket $tiketDestinasi,
         M_JadwalTiket $jadwal,
         array $data
     ): void {
 
+        $tanggalOperasional = array_values(
+            $this->getTanggalOperasional($data)
+        );
+
         $adaPerubahan =
             $jadwal->hari_operasional
                 !== $data['hari_operasional'][0]
+
+            || $jadwal->tanggal_mulai?->format('Y-m-d')
+                !== $data['tanggal_mulai']
+
+            || $jadwal->tanggal_berakhir?->format('Y-m-d')
+                !== $data['tanggal_berakhir']
+
             || substr($jadwal->jam_buka, 0, 5)
                 !== $data['jam_buka']
+
             || substr($jadwal->jam_tutup, 0, 5)
                 !== $data['jam_tutup']
-            || $jadwal->kuota_dewasa
-                !== (int) $data['kuota_dewasa']
-            || $jadwal->kuota_anak
-                !== (int) $data['kuota_anak'];
+
+            || (int) $jadwal->total_kuota
+                !== (int) $data['kuota_tiket'];
 
         if (!$adaPerubahan) {
             return;
         }
 
-        // Perlindungan sementara sebelum integrasi
-        // jadwal mingguan dengan jadwal kunjungan
-        $memilikiPemesananAktif = $tiketDestinasi
-            ->bookings()
-            ->where(function ($query) {
-                $query->where('status', 'PENDING')
-                    ->orWhere(function ($query) {
-                        $query->where('status', 'PAID')
-                            ->whereNotIn(
-                                'schedule_id',
-                                function ($subquery) {
-                                    $subquery->select('id')
-                                        ->from(
-                                            'destination_ticket_schedules'
-                                        )
-                                        ->whereDate(
-                                            'visit_date',
-                                            '<',
-                                            today()
-                                        );
-                                }
-                            );
-                    });
-            })
-            ->exists();
+        $daftarKunjungan = $tiketDestinasi
+            ->schedules()
+            ->where('id_jadwal', $jadwal->id_jadwal)
+            ->lockForUpdate()
+            ->get();
 
-        if ($memilikiPemesananAktif) {
-            throw ValidationException::withMessages([
-                'jadwal' =>
-                    'Perubahan jadwal sementara tidak dapat '
-                    . 'dilakukan karena destinasi memiliki '
-                    . 'pemesanan aktif.',
-            ]);
+        foreach ($daftarKunjungan as $kunjungan) {
+
+            $memilikiRiwayat =
+                $kunjungan->bookings()->exists()
+                || $kunjungan->remaining_quota
+                    < $kunjungan->quota;
+
+            if (!$memilikiRiwayat) {
+                continue;
+            }
+
+            $tanggal = $kunjungan
+                ->visit_date
+                ->format('Y-m-d');
+
+            $waktuTutup = CarbonImmutable::parse(
+                $tanggal,
+                'Asia/Jakarta'
+            )->setTimeFromTimeString(
+                $kunjungan->close_time
+            );
+
+            // Riwayat kunjungan yang selesai tidak diubah
+            if (
+                $waktuTutup->lessThanOrEqualTo(
+                    CarbonImmutable::now('Asia/Jakarta')
+                )
+            ) {
+                continue;
+            }
+
+            $mengubahKunjungan =
+                !in_array(
+                    $tanggal,
+                    $tanggalOperasional,
+                    true
+                )
+
+                || substr($kunjungan->open_time, 0, 5)
+                    !== $data['jam_buka']
+
+                || substr($kunjungan->close_time, 0, 5)
+                    !== $data['jam_tutup']
+
+                || (int) $kunjungan->quota
+                    !== (int) $data['kuota_tiket'];
+
+            if ($mengubahKunjungan) {
+
+                throw ValidationException::withMessages([
+                    'jadwal' =>
+                        'Jadwal tanggal ' . $tanggal
+                        . ' memiliki pemesanan atau kuota '
+                        . 'yang sudah digunakan.',
+                ]);
+            }
         }
     }
 
@@ -471,6 +706,7 @@ class JadwalTiketController extends Controller
         int $idTiketDestinasi,
         int $idJadwal
     ) {
+
         $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
@@ -478,8 +714,8 @@ class JadwalTiketController extends Controller
 
         $data = $this->validasiDataJadwal($request);
 
-        // Perubahan hanya untuk satu jadwal
         if (count($data['hari_operasional']) !== 1) {
+
             throw ValidationException::withMessages([
                 'hari_operasional' =>
                     'Pilih satu hari untuk perubahan jadwal.',
@@ -492,6 +728,7 @@ class JadwalTiketController extends Controller
             $idJadwal,
             $data
         ) {
+
             $idPengelola = $this->periksaSesiAkun(
                 $request
             );
@@ -519,9 +756,29 @@ class JadwalTiketController extends Controller
                 $data
             );
 
+            // Pertahankan penyimpanan lama apabila total
+            // kuota tidak berubah.
+            $kuotaDewasa = (int) $jadwal->kuota_dewasa;
+            $kuotaAnak = (int) $jadwal->kuota_anak;
+
+            if (
+                (int) $jadwal->total_kuota
+                !== (int) $data['kuota_tiket']
+            ) {
+                $kuotaDewasa = $data['kuota_tiket'];
+                $kuotaAnak = 0;
+            }
+
             $jadwal->update([
+
                 'hari_operasional' =>
                     $data['hari_operasional'][0],
+
+                'tanggal_mulai' =>
+                    $data['tanggal_mulai'],
+
+                'tanggal_berakhir' =>
+                    $data['tanggal_berakhir'],
 
                 'jam_buka' =>
                     $data['jam_buka'],
@@ -529,14 +786,11 @@ class JadwalTiketController extends Controller
                 'jam_tutup' =>
                     $data['jam_tutup'],
 
-                'kuota_dewasa' =>
-                    $data['kuota_dewasa'],
+                'kuota_dewasa' => $kuotaDewasa,
 
-              'kuota_anak' =>
-                    $data['kuota_anak'],
+                'kuota_anak' => $kuotaAnak,
             ]);
 
-            // Sinkronisasi perubahan jadwal kunjungan
             app(JadwalTiketService::class)
                 ->sinkronisasiJadwal($tiketDestinasi);
 
@@ -571,11 +825,12 @@ class JadwalTiketController extends Controller
             )
             ->count();
 
-        // Destinasi yang dipublikasikan wajib memiliki jadwal
+        // Destinasi dipublikasikan wajib memiliki jadwal
         if (
             $tiketDestinasi->isPublished()
             && $jumlahJadwalLain === 0
         ) {
+
             throw ValidationException::withMessages([
                 'jadwal' =>
                     'Jadwal terakhir tidak dapat dihapus. '
@@ -583,58 +838,74 @@ class JadwalTiketController extends Controller
             ]);
         }
 
-        // Pemeriksaan konservatif sebelum integrasi
-        // jadwal mingguan dan jadwal kunjungan
-        $pemesanan = $tiketDestinasi->bookings();
-
-        $memilikiRiwayat = (clone $pemesanan)
-            ->exists();
-
-        $jadwalSelesai = $tiketDestinasi
+        $daftarKunjungan = $tiketDestinasi
             ->schedules()
-            ->whereDate('visit_date', '<', today())
-            ->pluck('id');
+            ->where('id_jadwal', $jadwal->id_jadwal)
+            ->get();
 
-        $memilikiPemesananAktif = (clone $pemesanan)
-            ->where(function ($query) use ($jadwalSelesai) {
+        $memilikiRiwayat = false;
 
-                $query->where('status', 'PENDING')
+        $sekarang = CarbonImmutable::now(
+            'Asia/Jakarta'
+        );
 
-                    ->orWhere(function ($query) use (
-                        $jadwalSelesai
-                    ) {
-                        $query->where('status', 'PAID')
+        foreach ($daftarKunjungan as $kunjungan) {
 
-                            ->where(function ($query) use (
-                                $jadwalSelesai
-                            ) {
-                                $query
-                                    ->whereNull('schedule_id')
-                                    ->orWhereNull('schedule_type')
-                                    ->orWhere(
-                                        'schedule_type',
-                                        '!=',
-                                        'destination_schedule'
-                                    )
-                                    ->orWhereNotIn(
-                                        'schedule_id',
-                                        $jadwalSelesai
-                                    );
-                            });
-                    });
-            })
-            ->exists();
+            $pemesanan = $kunjungan->bookings();
 
-        if ($memilikiPemesananAktif) {
-            throw ValidationException::withMessages([
-                'jadwal' =>
-                    'Jadwal sementara tidak dapat dihapus '
-                    . 'karena destinasi memiliki '
-                    . 'pemesanan aktif.',
-            ]);
+            $adaPemesanan = (clone $pemesanan)->exists();
+
+            if (
+                !$adaPemesanan
+                && $kunjungan->remaining_quota
+                    < $kunjungan->quota
+            ) {
+
+                throw ValidationException::withMessages([
+                    'jadwal' =>
+                        'Jadwal memiliki kuota yang sudah digunakan '
+                        . 'dan perlu diperiksa terlebih dahulu.',
+                ]);
+            }
+
+            if ($adaPemesanan) {
+
+                $memilikiRiwayat = true;
+            }
+
+            $waktuTutup = CarbonImmutable::parse(
+                $kunjungan->visit_date->format('Y-m-d'),
+                'Asia/Jakarta'
+            )->setTimeFromTimeString(
+                $kunjungan->close_time
+            );
+
+            $memilikiPemesananPending = (clone $pemesanan)
+                ->where('status', 'PENDING')
+                ->exists();
+
+            $memilikiPemesananPaid = (clone $pemesanan)
+                ->where('status', 'PAID')
+                ->exists();
+
+            if (
+                $memilikiPemesananPending
+                || (
+                    $memilikiPemesananPaid
+                    && $waktuTutup->greaterThan($sekarang)
+                )
+            ) {
+
+                throw ValidationException::withMessages([
+                    'jadwal' =>
+                        'Jadwal tidak dapat dihapus karena '
+                        . 'masih memiliki pemesanan aktif.',
+                ]);
+            }
         }
 
         return [
+
             'memiliki_riwayat' => $memilikiRiwayat,
 
             'jumlah_jadwal_lain' => $jumlahJadwalLain,
@@ -651,6 +922,7 @@ class JadwalTiketController extends Controller
         int $idTiketDestinasi,
         int $idJadwal
     ) {
+
         $tiketDestinasi = $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
@@ -682,14 +954,18 @@ class JadwalTiketController extends Controller
         int $idTiketDestinasi,
         int $idJadwal
     ) {
+
         $this->validasiHakAkses(
             $request,
             $idTiketDestinasi
         );
 
         $request->validate([
+
             'konfirmasi' => 'required|accepted',
+
         ], [
+
             'konfirmasi.required' =>
                 'Konfirmasi penghapusan wajib diberikan.',
 
@@ -702,6 +978,7 @@ class JadwalTiketController extends Controller
             $idTiketDestinasi,
             $idJadwal
         ) {
+
             $idPengelola = $this->periksaSesiAkun(
                 $request
             );
@@ -717,6 +994,12 @@ class JadwalTiketController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($idJadwal);
 
+            $tiketDestinasi
+                ->schedules()
+                ->where('id_jadwal', $jadwal->id_jadwal)
+                ->lockForUpdate()
+                ->get();
+
             // Memeriksa kembali persyaratan penghapusan
             $informasiDampak =
                 $this->validasiPersyaratanPenghapusan(
@@ -724,14 +1007,14 @@ class JadwalTiketController extends Controller
                     $jadwal
                 );
 
-                // Menangani jadwal kunjungan sebelum penghapusan
+            // Menangani jadwal kunjungan terkait
             app(JadwalTiketService::class)
                 ->hapusJadwalKunjungan(
                     $tiketDestinasi,
                     $jadwal,
                     $informasiDampak['memiliki_riwayat']
                 );
-                
+
             if ($informasiDampak['memiliki_riwayat']) {
 
                 $berhasil = $jadwal->softDelete();
@@ -742,11 +1025,13 @@ class JadwalTiketController extends Controller
             }
 
             if (!$berhasil) {
+
                 throw ValidationException::withMessages([
                     'jadwal' =>
                         'Penghapusan jadwal gagal diproses.',
                 ]);
             }
+
         }, 3);
 
         return redirect()
@@ -762,6 +1047,4 @@ class JadwalTiketController extends Controller
                 'Jadwal tiket berhasil dihapus.'
             );
     }
-
-
 }

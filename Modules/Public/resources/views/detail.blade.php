@@ -97,25 +97,28 @@
 
         </div>
 
+        
         {{-- Jadwal Operasional UC-04 --}}
 
         @if($kind === 'destinations' && $product->jadwalTiket()->exists())
 
             @php
-                $hariOperasional = [
-                    'Senin',
-                    'Selasa',
-                    'Rabu',
-                    'Kamis',
-                    'Jumat',
-                    'Sabtu',
-                    'Minggu',
-                ];
+                $sekarang = \Carbon\CarbonImmutable::now(
+                    'Asia/Jakarta'
+                );
 
-                $jadwalMingguan = $product
-                    ->jadwalTiket()
-                    ->get()
-                    ->keyBy('hari_operasional');
+                $daftarJadwalKunjungan = $product
+                    ->schedules()
+                    ->whereNotNull('id_jadwal')
+                    ->where('is_active', true)
+                    ->whereDate(
+                        'visit_date',
+                        '>=',
+                        $sekarang->toDateString()
+                    )
+                    ->orderBy('visit_date')
+                    ->orderBy('open_time')
+                    ->get();
             @endphp
 
             <div class="card p-4 mb-4">
@@ -125,8 +128,9 @@
                 </h2>
 
                 <p class="small text-secondary mb-4">
-                    Informasi hari operasional dan kapasitas
-                    tiket destinasi wisata.
+                    Informasi tanggal kunjungan, jam buka
+                    dan tutup, serta kapasitas tiket
+                    destinasi wisata.
                 </p>
 
                 <div class="table-responsive">
@@ -136,10 +140,9 @@
                         <thead style="background:#F0F5F1;">
 
                             <tr>
-                                <th>Hari</th>
+                                <th>Hari dan Tanggal</th>
                                 <th>Jam Operasional</th>
-                                <th>Dewasa</th>
-                                <th>Anak</th>
+                                <th>Kuota Tiket</th>
                                 <th>Status</th>
                             </tr>
 
@@ -147,83 +150,138 @@
 
                         <tbody>
 
-                            @foreach($hariOperasional as $hari)
+                            @forelse($daftarJadwalKunjungan as $jadwal)
 
                                 @php
-                                    $jadwal = $jadwalMingguan->get($hari);
+                                    $tanggalKunjungan =
+                                        \Carbon\CarbonImmutable::parse(
+                                            $jadwal->visit_date
+                                                ->format('Y-m-d'),
+                                            'Asia/Jakarta'
+                                        );
+
+                                    $waktuBuka = $tanggalKunjungan
+                                        ->setTimeFromTimeString(
+                                            $jadwal->open_time
+                                        );
+
+                                    $waktuTutup = $tanggalKunjungan
+                                        ->setTimeFromTimeString(
+                                            $jadwal->close_time
+                                        );
+
+                                    if ($sekarang->greaterThanOrEqualTo($waktuTutup)) {
+
+                                        $statusJadwal = 'Selesai';
+
+                                        $warnaLatar = '#EDF0EE';
+
+                                        $warnaTeks = '#758078';
+
+                                    } elseif ($jadwal->remaining_quota <= 0) {
+
+                                        $statusJadwal = 'Kuota Habis';
+
+                                        $warnaLatar = '#FCEBEC';
+
+                                        $warnaTeks = '#B94040';
+
+                                    } elseif ($sekarang->lessThan($waktuBuka)) {
+
+                                        $statusJadwal = 'Terjadwal';
+
+                                        $warnaLatar = '#F8F1E2';
+
+                                        $warnaTeks = '#A88746';
+
+                                    } else {
+
+                                        $statusJadwal = 'Beroperasi';
+
+                                        $warnaLatar = '#E6F5EC';
+
+                                        $warnaTeks = '#176B53';
+                                    }
                                 @endphp
 
                                 <tr>
 
                                     <td class="fw-semibold">
-                                        {{ $hari }}
+
+                                        {{ $tanggalKunjungan
+                                            ->locale('id')
+                                            ->translatedFormat('l') }}
+
+                                        <small class="d-block text-secondary">
+
+                                            {{ $tanggalKunjungan
+                                                ->locale('id')
+                                                ->translatedFormat('d F Y') }}
+
+                                        </small>
+
                                     </td>
 
-                                    @if($jadwal)
+                                    <td class="text-nowrap">
 
-                                        <td class="text-nowrap">
+                                        {{ substr(
+                                            $jadwal->open_time,
+                                            0, 5
+                                        ) }}
 
-                                            {{ substr($jadwal->jam_buka, 0, 5) }}
+                                        &ndash;
 
-                                            &ndash;
+                                        {{ substr(
+                                            $jadwal->close_time,
+                                            0, 5
+                                        ) }}
 
-                                            {{ substr($jadwal->jam_tutup, 0, 5) }}
+                                        <small class="text-secondary">
+                                            WIB
+                                        </small>
 
-                                            <small class="text-secondary">
-                                                WIB
-                                            </small>
+                                    </td>
 
-                                        </td>
+                                     <td>
 
-                                        <td>
-                                            {{ $jadwal->kuota_dewasa }}
-                                            tiket
-                                        </td>
+                                        {{ number_format(
+                                            $jadwal->quota,
+                                            0, ',', '.'
+                                        ) }} tiket
 
-                                        <td>
-                                            {{ $jadwal->kuota_anak }}
-                                            tiket
-                                        </td>
+                                    </td>
 
-                                        <td>
+                                    <td>
 
-                                            <span
-                                                class="badge rounded-pill"
-                                                style="
-                                                    background:#E6F5EC;
-                                                    color:#176B53;
-                                                "
-                                            >
-                                                Beroperasi
-                                            </span>
+                                        <span
+                                            class="badge rounded-pill"
+                                            style="
+                                                background:{{ $warnaLatar }};
+                                                color:{{ $warnaTeks }};
+                                            "
+                                        >
+                                            {{ $statusJadwal }}
+                                        </span>
 
-                                        </td>
-
-                                    @else
-
-                                        <td>&mdash;</td>
-                                        <td>&mdash;</td>
-                                        <td>&mdash;</td>
-
-                                        <td>
-
-                                            <span
-                                                class="badge rounded-pill"
-                                                style="
-                                                    background:#EDF0EE;
-                                                    color:#758078;
-                                                "
-                                            >
-                                                Tutup
-                                            </span>
-
-                                        </td>
-
-                                    @endif
+                                    </td>
 
                                 </tr>
 
-                            @endforeach
+                              @empty
+
+                                <tr>
+
+                                    <td
+                                        colspan="4"
+                                        class="text-center text-secondary py-4"
+                                    >
+                                        Jadwal kunjungan berikutnya
+                                        belum tersedia.
+                                    </td>
+
+                                </tr>
+
+                            @endforelse
 
                         </tbody>
 
@@ -242,15 +300,20 @@
 
                     <i class="bi bi-info-circle me-2"></i>
 
-                    Jadwal berlaku setiap minggu.
-                    Kuota yang ditampilkan merupakan
-                    kapasitas harian. Ketersediaan tiket
-                    aktual mengikuti tanggal kunjungan
-                    yang dipilih.
+                    Jadwal berlaku sesuai tanggal kunjungan
+                    yang ditentukan pengelola.
+
+                    Jam operasional menunjukkan waktu buka
+                    dan tutup destinasi wisata.
+
+                    Kuota yang ditampilkan merupakan kapasitas
+                    harian. Ketersediaan tiket aktual mengikuti
+                    tanggal kunjungan yang dipilih.
 
                 </div>
 
             </div>
+
 
         @else
 

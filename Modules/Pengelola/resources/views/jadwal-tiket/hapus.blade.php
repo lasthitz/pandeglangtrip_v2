@@ -1,4 +1,3 @@
-
 @extends('layouts.pengelola')
 
 @section('page-title', 'Hapus Jadwal Tiket')
@@ -15,9 +14,7 @@
     $jumlahJadwalLain =
         $informasiDampak['jumlah_jadwal_lain'];
 
-    $totalKuota =
-        (int) $detailJadwal->kuota_dewasa
-        + (int) $detailJadwal->kuota_anak;
+       $totalKuota = (int) $detailJadwal->total_kuota;
 
     $parameterJadwal = [
         'idTiketDestinasi' => $tiketDestinasi->id,
@@ -570,40 +567,6 @@
                 <div class="information-row">
 
                     <span class="information-label">
-                        Kuota Dewasa
-                    </span>
-
-                    <span class="information-value">
-
-                        {{ number_format(
-                            $detailJadwal->kuota_dewasa,
-                            0, ',', '.'
-                        ) }} tiket
-
-                    </span>
-
-                </div>
-
-                <div class="information-row">
-
-                    <span class="information-label">
-                        Kuota Anak
-                    </span>
-
-                    <span class="information-value">
-
-                        {{ number_format(
-                            $detailJadwal->kuota_anak,
-                            0, ',', '.'
-                        ) }} tiket
-
-                    </span>
-
-                </div>
-
-                <div class="information-row">
-
-                    <span class="information-label">
                         Status Destinasi
                     </span>
 
@@ -618,7 +581,7 @@
                 <div class="capacity-total">
 
                     <div class="total-label">
-                        Total Kapasitas Harian
+                        Total Kuota Tiket Harian
                     </div>
 
                     <div class="total-value">

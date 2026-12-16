@@ -1,9 +1,24 @@
-
 @extends('layouts.pengelola')
 
 @section('page-title', 'Jadwal Operasional')
 
 @section('manager-content')
+
+@php
+    $hariIni = now('Asia/Jakarta')->startOfDay();
+
+    $parameterDestinasi = [
+        'idTiketDestinasi' => $tiketDestinasi->id,
+    ];
+
+    $daftarPeriode = $jadwalPerPeriode->sortKeys();
+
+    $jumlahPeriode = $daftarPeriode
+        ->reject(fn ($jadwal, $periode) =>
+            $periode === 'Jadwal Lama'
+        )
+        ->count();
+@endphp
 
 <style>
     .uc04-weekly {
@@ -34,9 +49,7 @@
         position: relative;
         overflow: hidden;
         background: linear-gradient(
-            125deg,
-            #103F32,
-            #176B53
+            125deg, #103F32, #176B53
         );
         color: white;
         padding: 36px;
@@ -186,6 +199,7 @@
         border-radius: 20px;
         background: white;
         overflow: hidden;
+        margin-bottom: 24px;
         box-shadow: 0 5px 18px rgba(16,63,50,.04);
     }
 
@@ -233,11 +247,57 @@
         background: var(--emerald);
     }
 
-    .uc04-weekly .btn-add-disabled {
-        background: #EDF0EE;
-        color: #87948C;
-        border-color: #EDF0EE;
-        cursor: not-allowed;
+    .uc04-weekly .period-header {
+        padding: 23px 25px;
+        background: #F8FAF8;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .uc04-weekly .period-label {
+        color: #A88746;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .uc04-weekly .period-title {
+        color: var(--emerald);
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .uc04-weekly .period-description {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .uc04-weekly .period-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .uc04-weekly .period-summary-item {
+        flex: 1;
+        min-width: 110px;
+    }
+
+    .uc04-weekly .period-summary-label {
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .uc04-weekly .period-summary-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--emerald);
     }
 
     .uc04-weekly .schedule-table {
@@ -305,10 +365,12 @@
         font-size: 11px;
         color: var(--muted);
         margin-top: 3px;
+        white-space: nowrap;
     }
 
     .uc04-weekly .status-open,
-    .uc04-weekly .status-closed {
+    .uc04-weekly .status-closed,
+    .uc04-weekly .status-old {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -327,6 +389,11 @@
     .uc04-weekly .status-closed {
         background: #EDF0EE;
         color: #758078;
+    }
+
+    .uc04-weekly .status-old {
+        background: #FAF3E4;
+        color: #96763C;
     }
 
     .uc04-weekly .status-dot {
@@ -402,6 +469,38 @@
         color: white;
     }
 
+    .uc04-weekly .empty-state {
+        text-align: center;
+        padding: 50px 24px;
+    }
+
+    .uc04-weekly .empty-icon {
+        display: grid;
+        place-items: center;
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px;
+        background: #EAF3ED;
+        color: var(--green);
+        border-radius: 20px;
+        font-size: 32px;
+    }
+
+    .uc04-weekly .empty-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--emerald);
+        margin-bottom: 10px;
+    }
+
+    .uc04-weekly .empty-description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 420px;
+        margin: 0 auto 20px;
+    }
+
     .uc04-weekly .info-panel {
         background: #F8FAF8;
         border: 1px solid #DDE7DF;
@@ -456,7 +555,9 @@
             font-size: 23px;
         }
 
-        .uc04-weekly .panel-heading {
+        .uc04-weekly .panel-heading,
+        .uc04-weekly .period-header,
+        .uc04-weekly .period-summary {
             padding: 20px;
         }
 
@@ -466,6 +567,12 @@
 
         .uc04-weekly .schedule-table td {
             padding: 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .uc04-weekly .action-btn {
+            transition: none;
         }
     }
 </style>
@@ -493,8 +600,9 @@
         </h1>
 
         <p class="hero-description">
-            Atur hari operasional, jam buka dan tutup,
-            serta kapasitas kunjungan destinasi Anda.
+            Kelola periode tanggal kunjungan,
+            hari operasional, jam buka dan tutup,
+            serta kapasitas tiket destinasi Anda.
         </p>
 
         <div class="hero-destination">
@@ -506,11 +614,13 @@
                 </div>
 
                 @if(filled($tiketDestinasi->image_path))
+
                     <img
                         src="{{ $tiketDestinasi->image_url }}"
                         alt="{{ $tiketDestinasi->name }}"
                         onerror="this.hidden=true;"
                     >
+
                 @endif
 
             </div>
@@ -558,14 +668,19 @@
         <div class="alert alert-danger rounded-3 mb-4">
 
             <div class="fw-semibold mb-1">
+
                 <i class="bi bi-exclamation-circle me-2"></i>
+
                 Tindakan tidak dapat diproses
+
             </div>
 
             <ul class="mb-0 ps-4">
 
                 @foreach($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
 
             </ul>
@@ -574,86 +689,62 @@
 
     @endif
 
-    {{-- Statistik Jadwal --}}
+    {{-- Statistik Seluruh Jadwal --}}
     <div class="row g-3 mb-4">
 
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-4">
 
             <div class="stat-card">
 
                 <div class="stat-icon">
-                    <i class="bi bi-calendar-check"></i>
+                    <i class="bi bi-calendar-range"></i>
                 </div>
 
                 <div class="stat-label">
-                    Hari Operasional
+                    Total Periode
                 </div>
 
                 <div class="stat-number">
-                    {{ $statistik['hari_buka'] }} Hari
+
+                    {{ $jumlahPeriode }}
+
                 </div>
 
                 <div class="stat-description">
-                    Dari 7 hari dalam seminggu
+                    Periode tanggal tersimpan
                 </div>
 
             </div>
 
         </div>
 
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-4">
 
             <div class="stat-card">
 
                 <div class="stat-icon gold">
-                    <i class="bi bi-calendar-x"></i>
+                    <i class="bi bi-calendar-check"></i>
                 </div>
 
                 <div class="stat-label">
-                    Hari Tutup
+                    Total Jadwal
                 </div>
 
                 <div class="stat-number">
-                    {{ $statistik['hari_tutup'] }} Hari
+
+                    {{ $daftarJadwal->count() }}
+
                 </div>
 
                 <div class="stat-description">
-                    Tidak beroperasi
+                    Data jadwal operasional
                 </div>
 
             </div>
 
         </div>
 
-        <div class="col-6 col-xl-3">
-
-            <div class="stat-card">
-
-                <div class="stat-icon">
-                    <i class="bi bi-people"></i>
-                </div>
-
-                <div class="stat-label">
-                    Kuota Dewasa
-                </div>
-
-                <div class="stat-number">
-                    {{ number_format(
-                        $statistik['kuota_dewasa'],
-                        0, ',', '.'
-                    ) }}
-                </div>
-
-                <div class="stat-description">
-                    Kapasitas per minggu
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-6 col-xl-3">
-
+        <div class="col-12 col-xl-4">
             <div class="stat-card">
 
                 <div class="stat-icon gold">
@@ -661,27 +752,26 @@
                 </div>
 
                 <div class="stat-label">
-                    Kuota Anak
+                    Total Kuota Tiket
                 </div>
 
                 <div class="stat-number">
                     {{ number_format(
-                        $statistik['kuota_anak'],
+                        $daftarJadwal->sum('total_kuota'),
                         0, ',', '.'
                     ) }}
                 </div>
 
                 <div class="stat-description">
-                    Kapasitas per minggu
+                    Akumulasi kapasitas awal seluruh jadwal
                 </div>
 
             </div>
-
         </div>
 
     </div>
 
-    {{-- Daftar Jadwal Mingguan --}}
+    {{-- Judul Daftar Jadwal --}}
     <section class="weekly-panel">
 
         <div class="panel-heading">
@@ -689,340 +779,684 @@
             <div>
 
                 <h2 class="section-title">
-                    Jadwal Mingguan
+                    Daftar Periode Jadwal
                 </h2>
 
                 <p class="section-description">
-
-                    Kelola jadwal operasional
-                    dari Senin hingga Minggu.
-
+                    Kelola jadwal kunjungan berdasarkan
+                    periode tanggal maksimal 7 hari.
                 </p>
 
             </div>
 
-            @if($statistik['hari_tutup'] > 0)
+            <a
+                href="{{ route(
+                    'pengelola.jadwal-tiket.tambah',
+                    $parameterDestinasi
+                ) }}"
+                class="btn-add"
+            >
+
+                <i class="bi bi-plus-lg"></i>
+
+                Tambah Jadwal
+
+            </a>
+
+        </div>
+
+        {{-- Kondisi Belum Ada Jadwal --}}
+        @if($daftarJadwal->isEmpty())
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-calendar-plus"></i>
+                </div>
+
+                <h3 class="empty-title">
+                    Belum Ada Jadwal Operasional
+                </h3>
+
+                <p class="empty-description">
+
+                    Tentukan periode tanggal, hari operasional,
+                    jam kunjungan, dan kuota tiket agar
+                    wisatawan dapat memilih jadwal kunjungan.
+
+                </p>
 
                 <a
                     href="{{ route(
                         'pengelola.jadwal-tiket.tambah',
-                        [
-                            'idTiketDestinasi' =>
-                                $tiketDestinasi->id
-                        ]
+                        $parameterDestinasi
                     ) }}"
                     class="btn-add"
                 >
+
                     <i class="bi bi-plus-lg"></i>
-                    Tambah Jadwal
+
+                    Tambah Jadwal Pertama
+
                 </a>
 
-            @else
+            </div>
+
+        @endif
 
-                <button
-                    type="button"
-                    class="btn-add btn-add-disabled"
-                    disabled
-                >
-                    <i class="bi bi-check-circle"></i>
-                    Semua Hari Terjadwal
-                </button>
+    </section>
+
+    {{-- Daftar Jadwal Berdasarkan Periode --}}
+    @foreach($daftarPeriode as $periode => $jadwalPeriode)
 
-            @endif
+        @php
+            $jadwalPertama = $jadwalPeriode->first();
 
-        </div>
+            $jadwalLama =
+                !$jadwalPertama->tanggal_mulai
+                || !$jadwalPertama->tanggal_berakhir;
 
-        <div class="table-responsive">
+            $tanggalMulai = $jadwalLama
+                ? null
+                : \Carbon\CarbonImmutable::parse(
+                    $jadwalPertama->tanggal_mulai
+                        ->format('Y-m-d'),
+                    'Asia/Jakarta'
+                )->startOfDay();
 
-            <table class="table schedule-table">
+            $tanggalBerakhir = $jadwalLama
+                ? null
+                : \Carbon\CarbonImmutable::parse(
+                    $jadwalPertama->tanggal_berakhir
+                        ->format('Y-m-d'),
+                    'Asia/Jakarta'
+                )->startOfDay();
 
-                <thead>
+            $durasiPeriode = $jadwalLama
+                ? null
+                : (int) $tanggalMulai->diffInDays(
+                    $tanggalBerakhir
+                ) + 1;
 
-                    <tr>
-                        <th>Hari Operasional</th>
-                        <th>Status</th>
-                        <th>Jam Operasional</th>
-                        <th>Kuota Dewasa</th>
-                        <th>Kuota Anak</th>
-                        <th>Aksi</th>
-                    </tr>
+            $periodeSelesai =
+                !$jadwalLama
+                && $tanggalBerakhir->lessThan($hariIni);
 
-                </thead>
+            $jadwalBerdasarkanHari = $jadwalPeriode
+                ->keyBy('hari_operasional');
 
-                <tbody>
+            $barisJadwal = collect();
 
-                    @foreach($hariOperasional as $hari)
+            if ($jadwalLama) {
 
-                        @php
-                            $jadwal = $jadwalPerHari->get($hari);
-                        @endphp
+                foreach ($jadwalPeriode as $jadwal) {
 
-                        <tr>
+                    $barisJadwal->push([
+                        'hari' => $jadwal->hari_operasional,
+                        'tanggal' => null,
+                        'jadwal' => $jadwal,
+                    ]);
+                }
 
-                            {{-- Hari --}}
-                            <td>
+            } else {
 
-                                <div class="day-cell">
+                for (
+                    $tanggal = $tanggalMulai;
+                    $tanggal->lessThanOrEqualTo(
+                        $tanggalBerakhir
+                    );
+                    $tanggal = $tanggal->addDay()
+                ) {
 
-                                    <div class="day-icon
-                                        {{ $jadwal ? '' : 'closed' }}">
+                    $hari = $hariOperasional[
+                        $tanggal->dayOfWeekIso - 1
+                    ];
 
-                                        <i class="bi
-                                            {{ $jadwal
-                                                ? 'bi-calendar-check'
-                                                : 'bi-calendar-x' }}">
-                                        </i>
+                    $barisJadwal->push([
 
-                                    </div>
+                        'hari' => $hari,
 
-                                    <div>
+                        'tanggal' => $tanggal,
 
-                                        <div class="day-name">
-                                            {{ $hari }}
-                                        </div>
+                        'jadwal' => $jadwalBerdasarkanHari
+                            ->get($hari),
+                    ]);
+                }
+            }
 
-                                        <div class="day-subtitle">
-                                            {{ $jadwal
-                                                ? 'Jadwal tersedia'
-                                                : 'Belum terjadwal' }}
-                                        </div>
+            $hariBuka = $barisJadwal
+                ->filter(fn ($baris) =>
+                    $baris['jadwal'] !== null
+                )
+                ->count();
 
-                                    </div>
+            $hariTutup = $jadwalLama
+                ? null
+                : $barisJadwal->count() - $hariBuka;
 
-                                </div>
+            $totalKuotaPeriode = $barisJadwal
+                ->sum(fn ($baris) =>
+                    (int) ($baris['jadwal']
+                        ?->total_kuota ?? 0)
+                );
+        @endphp
 
-                            </td>
+        <section class="weekly-panel">
 
-                            {{-- Status --}}
-                            <td>
+            {{-- Informasi Periode --}}
+            <div class="period-header">
 
-                                @if($jadwal)
+                <div class="d-flex
+                            justify-content-between
+                            align-items-center
+                            flex-wrap gap-3">
 
-                                    <span class="status-open">
-                                        <span class="status-dot"></span>
-                                        Beroperasi
-                                    </span>
+                    <div>
 
-                                @else
+                        <div class="period-label">
 
-                                    <span class="status-closed">
-                                        <span class="status-dot"></span>
-                                        Tutup
-                                    </span>
+                            @if($jadwalLama)
 
-                                @endif
+                                JADWAL SEBELUMNYA
 
-                            </td>
+                            @else
 
-                            {{-- Jam Operasional --}}
-                            <td>
+                                PERIODE JADWAL
 
-                                @if($jadwal)
+                            @endif
 
-                                    <div class="time-value">
+                        </div>
 
-                                        <i class="bi bi-clock me-1"></i>
+                        <h3 class="period-title">
 
-                                        {{ substr(
-                                            $jadwal->jam_buka,
-                                            0, 5
-                                        ) }}
+                            @if($jadwalLama)
 
-                                        –
+                                Jadwal Lama
 
-                                        {{ substr(
-                                            $jadwal->jam_tutup,
-                                            0, 5
-                                        ) }}
+                            @else
 
-                                    </div>
+                                {{ $tanggalMulai
+                                    ->format('d/m/Y') }}
 
-                                    <div class="quota-unit mt-1">
-                                        WIB
-                                    </div>
+                                –
 
-                                @else
+                                {{ $tanggalBerakhir
+                                    ->format('d/m/Y') }}
 
-                                    <span class="text-secondary">
-                                        —
-                                    </span>
+                            @endif
 
-                                @endif
+                        </h3>
 
-                            </td>
+                        <p class="period-description">
 
-                            {{-- Kuota Dewasa --}}
-                            <td>
+                            @if($jadwalLama)
 
-                                @if($jadwal)
+                                Jadwal belum memiliki ketentuan
+                                periode tanggal. Sesuaikan
+                                melalui menu ubah jadwal.
 
-                                    <span class="quota-value">
+                            @else
 
-                                        {{ number_format(
-                                            $jadwal->kuota_dewasa,
-                                            0, ',', '.'
-                                        ) }}
-
-                                    </span>
+                                {{ $durasiPeriode }}
+                                hari kalender · Tidak diperpanjang
+                                secara otomatis.
 
-                                    <span class="quota-unit">
-                                        tiket
-                                    </span>
+                            @endif
 
-                                @else
-                                    <span class="text-secondary">—</span>
-                                @endif
+                        </p>
 
-                            </td>
-
-                            {{-- Kuota Anak --}}
-                            <td>
-
-                                @if($jadwal)
-
-                                    <span class="quota-value">
-
-                                        {{ number_format(
-                                            $jadwal->kuota_anak,
-                                            0, ',', '.'
-                                        ) }}
-
-                                    </span>
+                    </div>
 
-                                    <span class="quota-unit">
-                                        tiket
-                                    </span>
+                    <div>
 
-                                @else
-                                    <span class="text-secondary">—</span>
-                                @endif
+                        @if($jadwalLama)
 
-                            </td>
+                            <span class="status-old">
+                                <span class="status-dot"></span>
+                                Perlu Penyesuaian
+                            </span>
 
-                            {{-- Aksi CRUD --}}
-                            <td>
+                        @elseif($periodeSelesai)
 
-                                @if($jadwal)
+                            <span class="status-closed">
+                                <span class="status-dot"></span>
+                                Periode Selesai
+                            </span>
 
-                                    <div class="action-group">
+                        @elseif(
+                            $tanggalMulai->greaterThan($hariIni)
+                        )
 
-                                        {{-- Detail --}}
-                                        <a
-                                            href="{{ route(
-                                                'pengelola.jadwal-tiket.detail',
-                                                [
-                                                    'idTiketDestinasi' =>
-                                                        $tiketDestinasi->id,
+                            <span class="status-open">
+                                <span class="status-dot"></span>
+                                Akan Datang
+                            </span>
 
-                                                    'idJadwal' =>
-                                                        $jadwal->id_jadwal
-                                                ]
-                                            ) }}"
-                                            class="action-btn action-view"
-                                            title="Lihat Jadwal"
-                                            aria-label="Lihat jadwal {{ $hari }}"
-                                        >
-                                            <i class="bi bi-eye"></i>
-                                        </a>
+                        @else
 
-                                        {{-- Ubah --}}
-                                        <a
-                                            href="{{ route(
-                                                'pengelola.jadwal-tiket.ubah',
-                                                [
-                                                    'idTiketDestinasi' =>
-                                                        $tiketDestinasi->id,
+                            <span class="status-open">
+                                <span class="status-dot"></span>
+                                Periode Berjalan
+                            </span>
 
-                                                    'idJadwal' =>
-                                                        $jadwal->id_jadwal
-                                                ]
-                                            ) }}"
-                                            class="action-btn action-edit"
-                                            title="Ubah Jadwal"
-                                            aria-label="Ubah jadwal {{ $hari }}"
-                                        >
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
+                        @endif
 
-                                        {{-- Hapus --}}
-                                        <a
-                                            href="{{ route(
-                                                'pengelola.jadwal-tiket.konfirmasi-hapus',
-                                                [
-                                                    'idTiketDestinasi' =>
-                                                        $tiketDestinasi->id,
-
-                                                    'idJadwal' =>
-                                                        $jadwal->id_jadwal
-                                                ]
-                                            ) }}"
-                                            class="action-btn action-delete"
-                                            title="Hapus Jadwal"
-                                            aria-label="Hapus jadwal {{ $hari }}"
-                                        >
-                                            <i class="bi bi-trash3"></i>
-                                        </a>
-
-                                    </div>
-
-                                @else
-
-                                    <a
-                                        href="{{ route(
-                                            'pengelola.jadwal-tiket.tambah',
-                                            [
-                                                'idTiketDestinasi' =>
-                                                    $tiketDestinasi->id
-                                            ]
-                                        ) }}"
-                                        class="action-btn action-view"
-                                        title="Tambah Jadwal"
-                                        aria-label="Tambah jadwal"
-                                    >
-                                        <i class="bi bi-plus-lg"></i>
-                                    </a>
-
-                                @endif
-
-                            </td>
-
-                        </tr>
-
-                    @endforeach
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        {{-- Total Kapasitas --}}
-        <div class="panel-heading">
-
-            <div>
-
-                <div class="section-description">
-                    Total Kapasitas Mingguan
-                </div>
-
-                <div class="stat-number mt-1">
-
-                    {{ number_format(
-                        $statistik['total_kuota'],
-                        0, ',', '.'
-                    ) }}
-
-                    <span class="fs-6 fw-normal">
-                        tiket
-                    </span>
+                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+            {{-- Ringkasan Kapasitas Periode --}}
+            <div class="period-summary">
 
-    </section>
+                <div class="period-summary-item">
+
+                    <div class="period-summary-label">
+
+                        {{ $jadwalLama
+                            ? 'Jumlah Jadwal'
+                            : 'Hari Operasional' }}
+
+                    </div>
+
+                    <div class="period-summary-value">
+
+                        {{ $hariBuka }}
+
+                    </div>
+
+                </div>
+
+                <div class="period-summary-item">
+
+                    <div class="period-summary-label">
+                        Hari Tanpa Jadwal
+                    </div>
+
+                    <div class="period-summary-value">
+
+                        {{ $hariTutup ?? '—' }}
+
+                    </div>
+
+                </div>
+
+                <div class="period-summary-item">
+
+                    <div class="period-summary-label">
+                        Kuota Tiket
+                    </div>
+
+                    <div class="period-summary-value">
+
+                        {{ number_format(
+                            $totalKuotaPeriode,
+                            0, ',', '.'
+                        ) }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {{-- Tabel Jadwal --}}
+            <div class="table-responsive">
+
+                <table class="table schedule-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Hari dan Tanggal</th>
+
+                            <th>Status</th>
+
+                            <th>Jam Operasional</th>
+
+                            <th>Kuota Tiket</th>
+
+                            <th>Aksi</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach($barisJadwal as $baris)
+
+                            @php
+                                $hari = $baris['hari'];
+
+                                $tanggal = $baris['tanggal'];
+
+                                $jadwal = $baris['jadwal'];
+
+                                $tanggalSelesai = false;
+
+                                if ($tanggal && $jadwal) {
+
+                                    $waktuTutup = $tanggal
+                                        ->setTimeFromTimeString(
+                                            $jadwal->jam_tutup
+                                        );
+
+                                    $tanggalSelesai =
+                                        $waktuTutup
+                                            ->lessThanOrEqualTo(
+                                                now('Asia/Jakarta')
+                                            );
+                                }
+
+                                $parameterJadwal = $jadwal
+                                    ? [
+                                        'idTiketDestinasi' =>
+                                            $tiketDestinasi->id,
+
+                                        'idJadwal' =>
+                                            $jadwal->id_jadwal,
+                                    ]
+                                    : [];
+                            @endphp
+
+                            <tr>
+
+                                {{-- Hari dan Tanggal --}}
+                                <td>
+
+                                    <div class="day-cell">
+
+                                        <div class="day-icon
+                                            {{ !$jadwal
+                                                || $tanggalSelesai
+                                                ? 'closed'
+                                                : '' }}">
+
+                                            <i class="bi
+                                                {{ $jadwal
+                                                    ? 'bi-calendar-check'
+                                                    : 'bi-calendar-x' }}">
+                                            </i>
+
+                                        </div>
+
+                                        <div>
+
+                                            <div class="day-name">
+
+                                                {{ $hari }}
+
+                                            </div>
+
+                                            <div class="day-subtitle">
+
+                                                {{ $tanggal
+                                                    ? $tanggal
+                                                        ->format('d/m/Y')
+                                                    : 'Belum ditentukan' }}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                {{-- Status Jadwal --}}
+                                <td>
+
+                                    @if(!$jadwal)
+
+                                        <span class="status-closed">
+
+                                            <span class="status-dot">
+                                            </span>
+
+                                            Belum Terjadwal
+
+                                        </span>
+
+                                    @elseif($jadwalLama)
+
+                                        <span class="status-old">
+
+                                            <span class="status-dot">
+                                            </span>
+
+                                            Jadwal Lama
+
+                                        </span>
+
+                                    @elseif($tanggalSelesai)
+
+                                        <span class="status-closed">
+
+                                            <span class="status-dot">
+                                            </span>
+
+                                            Selesai
+
+                                        </span>
+
+                                    @else
+
+                                        <span class="status-open">
+
+                                            <span class="status-dot">
+                                            </span>
+
+                                            Terjadwal
+
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                                {{-- Jam Operasional --}}
+                                <td>
+
+                                    @if($jadwal)
+
+                                        <div class="time-value">
+
+                                            <i class="bi bi-clock me-1">
+                                            </i>
+
+                                            {{ substr(
+                                                $jadwal->jam_buka,
+                                                0, 5
+                                            ) }}
+
+                                            –
+
+                                            {{ substr(
+                                                $jadwal->jam_tutup,
+                                                0, 5
+                                            ) }}
+
+                                        </div>
+
+                                        <div class="quota-unit mt-1">
+                                            WIB
+                                        </div>
+
+                                    @else
+
+                                        <span class="text-secondary">
+                                            —
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                                {{-- Kuota Tiket --}}
+                                <td>
+
+                                    @if($jadwal)
+
+                                        <span class="quota-value">
+
+                                            {{ number_format(
+                                                $jadwal->total_kuota,
+                                                0, ',', '.'
+                                            ) }}
+
+                                        </span>
+
+                                        <span class="quota-unit">
+                                            tiket
+                                        </span>
+
+                                    @else
+
+                                        <span class="text-secondary">
+                                            —
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+{{-- Aksi CRUD --}}
+                                <td>
+
+                                    @if($jadwal)
+
+                                        <div class="action-group">
+
+                                            {{-- Detail --}}
+                                            <a
+                                                href="{{ route(
+                                                    'pengelola.jadwal-tiket.detail',
+                                                    $parameterJadwal
+                                                ) }}"
+                                                class="action-btn action-view"
+                                                title="Lihat Jadwal"
+                                                aria-label="Lihat jadwal {{ $hari }}"
+                                            >
+
+                                                <i class="bi bi-eye">
+                                                </i>
+
+                                            </a>
+
+                                            {{-- Ubah --}}
+                                            <a
+                                                href="{{ route(
+                                                    'pengelola.jadwal-tiket.ubah',
+                                                    $parameterJadwal
+                                                ) }}"
+                                                class="action-btn action-edit"
+                                                title="Ubah Jadwal"
+                                                aria-label="Ubah jadwal {{ $hari }}"
+                                            >
+
+                                                <i class="bi bi-pencil-square">
+                                                </i>
+
+                                            </a>
+
+                                            {{-- Hapus --}}
+                                            <a
+                                                href="{{ route(
+                                                    'pengelola.jadwal-tiket.konfirmasi-hapus',
+                                                    $parameterJadwal
+                                                ) }}"
+                                                class="action-btn action-delete"
+                                                title="Hapus Jadwal"
+                                                aria-label="Hapus jadwal {{ $hari }}"
+                                            >
+
+                                                <i class="bi bi-trash3">
+                                                </i>
+
+                                            </a>
+
+                                        </div>
+
+                                    @elseif(
+                                        $tanggal
+                                        && !$tanggal->lessThan($hariIni)
+                                    )
+
+                                        <a
+                                            href="{{ route(
+                                                'pengelola.jadwal-tiket.tambah',
+                                                $parameterDestinasi
+                                            ) }}"
+                                            class="action-btn action-view"
+                                            title="Tambah Jadwal"
+                                            aria-label="Tambah jadwal"
+                                        >
+
+                                            <i class="bi bi-plus-lg">
+                                            </i>
+
+                                        </a>
+
+                                    @else
+
+                                        <span class="text-secondary">
+                                            —
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- Total Kapasitas Periode --}}
+            <div class="panel-heading">
+
+                <div>
+
+                    <div class="section-description">
+
+                        {{ $jadwalLama
+                            ? 'Akumulasi Kuota Jadwal Lama'
+                            : 'Total Kapasitas Periode' }}
+
+                    </div>
+
+                    <div class="stat-number mt-1">
+
+                        {{ number_format(
+                            $totalKuotaPeriode,
+                            0, ',', '.'
+                        ) }}
+
+                        <span class="fs-6 fw-normal">
+                            tiket
+                        </span>
+
+                    </div>
+
+                    <div class="stat-description">
+                        Kapasitas awal, bukan sisa kuota aktual.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    @endforeach
 
     {{-- Informasi Pengelolaan --}}
     <div class="info-panel">
@@ -1032,28 +1466,36 @@
         <div>
 
             <div class="info-title">
-                Informasi Jadwal Operasional
+                Ketentuan Jadwal Operasional
             </div>
 
             <p class="info-text">
 
-                Hari yang belum memiliki jadwal dianggap
-                tutup pada pengaturan operasional mingguan.
+                Setiap periode jadwal berlaku maksimal
+                7 hari kalender berdasarkan tanggal mulai
+                dan tanggal berakhir yang ditentukan pengelola.
 
-                Kuota dewasa dan anak merupakan kapasitas
-                tiket untuk setiap hari operasional,
-                bukan sisa kuota pemesanan aktual.
+                Hari yang belum memiliki jadwal pada periode
+                tersebut tidak dapat dipilih untuk pemesanan
+                berdasarkan pengaturan periode itu.
 
-                Penghapusan dan perubahan jadwal akan
-                diperiksa berdasarkan keterkaitan
-                dengan pemesanan wisatawan.
+                Jadwal tidak diperpanjang secara otomatis.
+
+                Pengelola dapat menambahkan periode berikutnya
+                tanpa membuat duplikasi tanggal kunjungan.
+
+                Kuota tiket merupakan kapasitas
+                awal tiket, bukan sisa kuota pemesanan aktual.
+
+                Perubahan dan penghapusan jadwal akan
+                diperiksa berdasarkan keterkaitan dengan
+                pemesanan wisatawan.
 
             </p>
 
         </div>
 
     </div>
-
 
     {{-- Navigasi Penyelesaian Pengaturan Jadwal --}}
     <section
@@ -1077,7 +1519,9 @@
                         font-weight: 700;
                     "
                 >
+
                     Pengaturan Jadwal Operasional
+
                 </h3>
 
                 <p
@@ -1088,9 +1532,11 @@
                         line-height: 1.8;
                     "
                 >
-                    Setelah selesai mengatur jadwal,
+
+                    Setelah selesai mengatur periode jadwal,
                     kembali ke detail tiket destinasi
                     untuk memeriksa kelengkapan data.
+
                 </p>
 
             </div>
@@ -1117,8 +1563,11 @@
                     padding: 12px 18px;
                 "
             >
+
                 <i class="bi bi-arrow-left me-2"></i>
+
                 Daftar Destinasi
+
             </a>
 
             {{-- Kembali ke Detail Tiket UC-03 --}}
@@ -1129,17 +1578,18 @@
                 ) }}"
                 class="btn-add"
             >
+
                 <i class="bi bi-check-circle"></i>
 
                 Selesai &amp; Kembali ke Detail Tiket
 
                 <i class="bi bi-arrow-right"></i>
+
             </a>
 
         </div>
 
     </section>
-
 
 </div>
 

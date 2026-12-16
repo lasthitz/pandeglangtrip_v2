@@ -1,4 +1,3 @@
-
 @extends('layouts.pengelola')
 
 @section('page-title', 'Tambah Jadwal Tiket')
@@ -29,11 +28,7 @@
     .uc04-create .create-hero {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(
-            125deg,
-            #103F32,
-            #176B53
-        );
+        background: linear-gradient(125deg, #103F32, #176B53);
         color: white;
         padding: 36px;
         border-radius: 22px;
@@ -225,7 +220,8 @@
         cursor: not-allowed;
     }
 
-    .uc04-create .day-input:disabled + .day-card i {
+    .uc04-create .day-input:disabled + .day-card i,
+    .uc04-create .day-input:disabled + .day-card .day-note {
         color: #9CA59F;
     }
 
@@ -429,6 +425,12 @@
     }
 </style>
 
+@php
+    $hariIni = now('Asia/Jakarta')->format('Y-m-d');
+
+    $hariDipilih = (array) old('hari_operasional', []);
+@endphp
+
 <div class="uc04-create">
 
     {{-- Navigasi Kembali --}}
@@ -455,8 +457,9 @@
         </h1>
 
         <p class="hero-description mb-0">
-            Tentukan hari operasional, jam kunjungan,
-            dan kapasitas tiket destinasi wisata Anda.
+            Tentukan periode tanggal, hari operasional,
+            jam kunjungan, dan kapasitas tiket destinasi
+            wisata Anda.
         </p>
 
         <div class="hero-destination">
@@ -466,7 +469,6 @@
             </div>
 
             <div>
-
                 <div class="destination-name">
                     {{ $tiketDestinasi->name }}
                 </div>
@@ -475,7 +477,6 @@
                     {{ $tiketDestinasi->location
                         ?: 'Lokasi belum dilengkapi' }}
                 </div>
-
             </div>
 
         </div>
@@ -504,15 +505,6 @@
 
     @endif
 
-    @if(empty($hariTersedia))
-
-        <div class="alert alert-info rounded-3">
-            Seluruh hari operasional sudah memiliki jadwal.
-            Silakan kembali untuk mengubah jadwal yang tersedia.
-        </div>
-
-    @endif
-
     <form
         id="formTambahJadwal"
         method="POST"
@@ -529,6 +521,125 @@
             {{-- Bagian Formulir --}}
             <div class="col-12 col-xl-8">
 
+                {{-- Periode Tanggal Jadwal --}}
+                <section class="form-panel">
+
+                    <div class="section-header">
+
+                        <div class="section-icon">
+                            <i class="bi bi-calendar-range"></i>
+                        </div>
+
+                        <div>
+                            <h2 class="section-title">
+                                Periode Jadwal
+                            </h2>
+
+                            <p class="section-description">
+                                Tentukan tanggal mulai dan
+                                tanggal berakhir jadwal dengan
+                                periode maksimal 7 hari kalender.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-6">
+
+                            <label
+                                class="field-label"
+                                for="tanggal_mulai"
+                            >
+                                Tanggal Mulai
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                name="tanggal_mulai"
+                                id="tanggal_mulai"
+                                class="form-control
+                                    @error('tanggal_mulai')
+                                        is-invalid
+                                    @enderror"
+                                value="{{ old('tanggal_mulai') }}"
+                                min="{{ $hariIni }}"
+                                required
+                            >
+
+                            @error('tanggal_mulai')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+
+                            <div class="field-hint">
+                                Tidak boleh sebelum hari ini.
+                            </div>
+
+                        </div>
+
+                        <div class="col-12 col-md-6">
+
+                            <label
+                                class="field-label"
+                                for="tanggal_berakhir"
+                            >
+                                Tanggal Berakhir
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                name="tanggal_berakhir"
+                                id="tanggal_berakhir"
+                                class="form-control
+                                    @error('tanggal_berakhir')
+                                        is-invalid
+                                    @enderror"
+                                value="{{ old('tanggal_berakhir') }}"
+                                min="{{ $hariIni }}"
+                                required
+                            >
+
+                            @error('tanggal_berakhir')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+
+                            <div class="field-hint">
+                                Maksimal 6 hari setelah
+                                tanggal mulai.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="pesanPeriode"
+                        class="field-hint mt-3"
+                        aria-live="polite"
+                    >
+                        Pilih tanggal mulai dan tanggal berakhir.
+                    </div>
+
+                    <div class="information">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        Jadwal hanya berlaku pada periode
+                        tanggal yang dipilih. Pengelola
+                        perlu menambahkan jadwal baru untuk
+                        periode berikutnya.
+
+                    </div>
+
+                </section>
+
                 {{-- Pilihan Hari --}}
                 <section class="form-panel">
 
@@ -539,16 +650,15 @@
                         </div>
 
                         <div>
-
                             <h2 class="section-title">
                                 Hari Operasional
                             </h2>
 
                             <p class="section-description">
                                 Pilih satu atau beberapa hari
-                                yang ingin ditambahkan.
+                                dalam periode tanggal yang
+                                telah ditentukan.
                             </p>
-
                         </div>
 
                     </div>
@@ -562,11 +672,6 @@
                                     $hari,
                                     $hariTerpakai,
                                     true
-                                );
-
-                                $hariDipilih = (array) old(
-                                    'hari_operasional',
-                                    []
                                 );
                             @endphp
 
@@ -596,22 +701,14 @@
                                     for="hari-{{ strtolower($hari) }}"
                                 >
 
-                                    <i class="bi
-                                        {{ $sudahTerpakai
-                                            ? 'bi-lock'
-                                            : 'bi-calendar3' }}">
-                                    </i>
+                                    <i class="bi bi-calendar3"></i>
 
                                     <span class="day-name">
                                         {{ $hari }}
                                     </span>
 
                                     <span class="day-note">
-
-                                        {{ $sudahTerpakai
-                                            ? 'Sudah terjadwal'
-                                            : 'Tersedia' }}
-
+                                        Pilih periode
                                     </span>
 
                                 </label>
@@ -623,27 +720,25 @@
                     </div>
 
                     @error('hari_operasional')
-
                         <div class="text-danger small mt-3">
                             {{ $message }}
                         </div>
-
                     @enderror
 
                     @error('hari_operasional.*')
-
                         <div class="text-danger small mt-3">
                             {{ $message }}
                         </div>
-
                     @enderror
 
                     <div class="field-hint mt-3">
 
                         <i class="bi bi-info-circle me-1"></i>
 
-                        Hari yang sudah memiliki jadwal
-                        tidak dapat dipilih kembali.
+                        Hari di luar periode tanggal
+                        tidak dapat dipilih. Hari yang sama
+                        dapat digunakan pada periode berbeda,
+                        selama tanggal kunjungan tidak duplikat.
 
                     </div>
 
@@ -659,7 +754,6 @@
                         </div>
 
                         <div>
-
                             <h2 class="section-title">
                                 Jam Operasional
                             </h2>
@@ -668,7 +762,6 @@
                                 Tentukan jam buka dan tutup
                                 untuk seluruh hari yang dipilih.
                             </p>
-
                         </div>
 
                     </div>
@@ -698,11 +791,9 @@
                             >
 
                             @error('jam_buka')
-
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
-
                             @enderror
 
                             <div class="field-hint">
@@ -734,11 +825,9 @@
                             >
 
                             @error('jam_tutup')
-
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
-
                             @enderror
 
                             <div class="field-hint">
@@ -769,134 +858,66 @@
                         </div>
 
                         <div>
-
                             <h2 class="section-title">
                                 Kuota Tiket Harian
                             </h2>
 
                             <p class="section-description">
-                                Tentukan kapasitas tiket dewasa
-                                dan anak per hari operasional.
+                                Tentukan jumlah tiket yang tersedia
+                                untuk setiap hari operasional.
                             </p>
-
                         </div>
 
                     </div>
 
-                    <div class="row g-3">
+                    <div class="quota-box">
 
-                        <div class="col-12 col-md-6">
+                        <div class="quota-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
 
-                            <div class="quota-box">
+                        <label
+                            class="field-label"
+                            for="kuota_tiket"
+                        >
+                            Kuota Tiket
+                            <span class="required-mark">*</span>
+                        </label>
 
-                                <div class="quota-icon">
-                                    <i class="bi bi-person"></i>
-                                </div>
+                        <div class="input-group">
 
-                                <label
-                                    class="field-label"
-                                    for="kuota_dewasa"
-                                >
-                                    Kuota Dewasa
-                                    <span class="required-mark">*</span>
-                                </label>
+                            <input
+                                type="number"
+                                name="kuota_tiket"
+                                id="kuota_tiket"
+                                class="form-control
+                                    @error('kuota_tiket')
+                                        is-invalid
+                                    @enderror"
+                                value="{{ old('kuota_tiket') }}"
+                                min="1"
+                                max="1000000"
+                                step="1"
+                                placeholder="Masukkan jumlah tiket"
+                                required
+                            >
 
-                                <div class="input-group">
-
-                                    <input
-                                        type="number"
-                                        name="kuota_dewasa"
-                                        id="kuota_dewasa"
-                                        class="form-control
-                                            @error('kuota_dewasa')
-                                                is-invalid
-                                            @enderror"
-                                        value="{{ old('kuota_dewasa') }}"
-                                        min="0"
-                                        max="1000000"
-                                        step="1"
-                                        placeholder="0"
-                                        required
-                                    >
-
-                                    <span class="input-group-text">
-                                        tiket
-                                    </span>
-
-                                </div>
-
-                                @error('kuota_dewasa')
-
-                                    <div class="text-danger small mt-2">
-                                        {{ $message }}
-                                    </div>
-
-                                @enderror
-
-                                <div class="field-hint">
-                                    Kapasitas pengunjung dewasa
-                                    per hari.
-                                </div>
-
-                            </div>
+                            <span class="input-group-text">
+                                tiket
+                            </span>
 
                         </div>
 
-                        <div class="col-12 col-md-6">
-
-                            <div class="quota-box">
-
-                                <div class="quota-icon">
-                                    <i class="bi bi-person-heart"></i>
-                                </div>
-
-                                <label
-                                    class="field-label"
-                                    for="kuota_anak"
-                                >
-                                    Kuota Anak
-                                    <span class="required-mark">*</span>
-                                </label>
-
-                                <div class="input-group">
-
-                                    <input
-                                        type="number"
-                                        name="kuota_anak"
-                                        id="kuota_anak"
-                                        class="form-control
-                                            @error('kuota_anak')
-                                                is-invalid
-                                            @enderror"
-                                        value="{{ old('kuota_anak') }}"
-                                        min="0"
-                                        max="1000000"
-                                        step="1"
-                                        placeholder="0"
-                                        required
-                                    >
-
-                                    <span class="input-group-text">
-                                        tiket
-                                    </span>
-
-                                </div>
-
-                                @error('kuota_anak')
-
-                                    <div class="text-danger small mt-2">
-                                        {{ $message }}
-                                    </div>
-
-                                @enderror
-
-                                <div class="field-hint">
-                                    Kapasitas pengunjung anak
-                                    per hari.
-                                </div>
-
+                        @error('kuota_tiket')
+                            <div class="text-danger small mt-2">
+                                {{ $message }}
                             </div>
+                        @enderror
 
+                        <div class="field-hint">
+                            Kapasitas seluruh pengunjung
+                            dalam satu hari operasional.
+                            Minimal 1 tiket.
                         </div>
 
                     </div>
@@ -906,8 +927,8 @@
                         class="text-danger small mt-3 d-none"
                         role="alert"
                     >
-                        Minimal salah satu kuota harus
-                        lebih dari nol.
+                        Kuota tiket harus berupa bilangan
+                        bulat antara 1 sampai 1.000.000.
                     </div>
 
                 </section>
@@ -924,6 +945,21 @@
                     </h2>
 
                     <div aria-live="polite">
+
+                        <div class="summary-row">
+
+                            <span class="summary-label">
+                                Periode jadwal
+                            </span>
+
+                            <span
+                                class="summary-value"
+                                id="ringkasanPeriode"
+                            >
+                                Belum dipilih
+                            </span>
+
+                        </div>
 
                         <div class="summary-row">
 
@@ -973,37 +1009,7 @@
                         <div class="summary-row">
 
                             <span class="summary-label">
-                                Kuota dewasa/hari
-                            </span>
-
-                            <span
-                                class="summary-value"
-                                id="ringkasanDewasa"
-                            >
-                                0 tiket
-                            </span>
-
-                        </div>
-
-                        <div class="summary-row">
-
-                            <span class="summary-label">
-                                Kuota anak/hari
-                            </span>
-
-                            <span
-                                class="summary-value"
-                                id="ringkasanAnak"
-                            >
-                                0 tiket
-                            </span>
-
-                        </div>
-
-                        <div class="summary-row">
-
-                            <span class="summary-label">
-                                Total kuota/hari
+                                Kuota tiket/hari
                             </span>
 
                             <span
@@ -1029,7 +1035,8 @@
                             </div>
 
                             <div class="field-hint">
-                                Akumulasi seluruh hari yang dipilih.
+                                Akumulasi seluruh hari yang dipilih
+                                dalam periode jadwal.
                             </div>
 
                         </div>
@@ -1040,9 +1047,10 @@
 
                         <i class="bi bi-info-circle me-1"></i>
 
-                        Setiap hari yang dipilih akan disimpan
-                        sebagai jadwal operasional tersendiri
+                        Setiap hari yang dipilih dalam periode tanggal
+                        akan disimpan sebagai jadwal tersendiri
                         dengan jam dan kuota yang sama.
+                        Jadwal tidak diperpanjang otomatis.
 
                     </div>
 
@@ -1099,6 +1107,14 @@
             'input[name="hari_operasional[]"]'
         );
 
+        const mulai = document.getElementById(
+            'tanggal_mulai'
+        );
+
+        const akhir = document.getElementById(
+            'tanggal_berakhir'
+        );
+
         const jamBuka = document.getElementById(
             'jam_buka'
         );
@@ -1107,16 +1123,16 @@
             'jam_tutup'
         );
 
-        const kuotaDewasa = document.getElementById(
-            'kuota_dewasa'
-        );
-
-        const kuotaAnak = document.getElementById(
-            'kuota_anak'
+        const kuotaTiket = document.getElementById(
+            'kuota_tiket'
         );
 
         const btnSimpan = document.getElementById(
             'btnSimpanJadwal'
+        );
+
+        const pesanPeriode = document.getElementById(
+            'pesanPeriode'
         );
 
         const pesanJam = document.getElementById(
@@ -1129,61 +1145,238 @@
 
         const formatAngka = new Intl.NumberFormat('id-ID');
 
+        const namaHari = [
+            'Minggu',
+            'Senin',
+            'Selasa',
+            'Rabu',
+            'Kamis',
+            'Jumat',
+            'Sabtu'
+        ];
+
+        const formatTanggal = new Intl.DateTimeFormat(
+            'id-ID',
+            {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC'
+            }
+        );
+
+        const formatHariTanggal = new Intl.DateTimeFormat(
+            'id-ID',
+            {
+                day: 'numeric',
+                month: 'short',
+                timeZone: 'UTC'
+            }
+        );
+
+        const hariTerpakai = new Set(
+            Array.from(pilihanHari)
+                .filter(hari => hari.disabled)
+                .map(hari => hari.value)
+        );
+
+        const satuHari = 86400000;
+
+        // Memvalidasi dan menampilkan periode tanggal
+        function perbaruiPeriode() {
+
+            const awal = Date.parse(
+                mulai.value + 'T00:00:00Z'
+            );
+
+            const selesai = Date.parse(
+                akhir.value + 'T00:00:00Z'
+            );
+
+            const durasi =
+                (selesai - awal) / satuHari + 1;
+
+            if (Number.isFinite(awal)) {
+
+                akhir.min = mulai.value;
+
+                akhir.max = new Date(
+                    awal + 6 * satuHari
+                ).toISOString().slice(0, 10);
+
+            } else {
+
+                akhir.min = mulai.min;
+
+                akhir.removeAttribute('max');
+            }
+
+            const valid =
+                Number.isFinite(durasi)
+                && durasi >= 1
+                && durasi <= 7
+                && mulai.value >= mulai.min;
+
+            akhir.setCustomValidity(
+
+                mulai.value && akhir.value && !valid
+
+                    ? 'Periode harus 1–7 hari dan tidak boleh dimulai sebelum hari ini.'
+
+                    : ''
+            );
+
+            pesanPeriode.textContent = valid
+
+                ? 'Periode ' + durasi + ' hari kalender.'
+
+                : (
+                    mulai.value && akhir.value
+
+                        ? 'Periode harus 1–7 hari dan tidak boleh dimulai sebelum hari ini.'
+
+                        : 'Pilih tanggal mulai dan tanggal berakhir.'
+                );
+
+            pesanPeriode.classList.toggle(
+                'text-danger',
+                !!(mulai.value && akhir.value && !valid)
+            );
+
+            document.getElementById(
+                'ringkasanPeriode'
+            ).textContent = valid
+
+                ? formatTanggal.format(new Date(awal))
+                    + ' – '
+                    + formatTanggal.format(new Date(selesai))
+
+                : 'Belum valid';
+
+            const tanggalPerHari = new Map();
+
+            if (valid) {
+
+                for (
+                    let t = awal;
+                    t <= selesai;
+                    t += satuHari
+                ) {
+
+                    const tanggal = new Date(t);
+
+                    tanggalPerHari.set(
+                        namaHari[tanggal.getUTCDay()],
+                        tanggal
+                    );
+                }
+            }
+
+            pilihanHari.forEach(function (hari) {
+
+                const tanggal = tanggalPerHari.get(
+                    hari.value
+                );
+
+                const terpakai = hariTerpakai.has(
+                    hari.value
+                );
+
+                hari.disabled = !tanggal || terpakai;
+
+                const catatan = hari.parentElement
+                    .querySelector('.day-note');
+
+                if (catatan) {
+
+                    catatan.textContent = terpakai
+
+                        ? 'Sudah terjadwal'
+
+                        : (
+                            tanggal
+
+                                ? formatHariTanggal.format(
+                                    tanggal
+                                )
+
+                                : 'Di luar periode'
+                        );
+                }
+            });
+
+            return valid;
+        }
+
+        // Memperbarui ringkasan dan validasi formulir
         function perbaruiRingkasan() {
 
+            const periodeValid = perbaruiPeriode();
+
             const hariDipilih = Array.from(pilihanHari)
-                .filter(hari => hari.checked && !hari.disabled)
+                .filter(hari =>
+                    hari.checked && !hari.disabled
+                )
                 .map(hari => hari.value);
 
-            const dewasa = Number(kuotaDewasa.value || 0);
+            const kuota = Number(
+                kuotaTiket.value || 0
+            );
 
-            const anak = Number(kuotaAnak.value || 0);
+            const kuotaLengkap =
+                kuotaTiket.value !== '';
+
+            const kuotaValid =
+                kuotaLengkap
+                && Number.isInteger(kuota)
+                && kuota >= 1
+                && kuota <= 1000000;
 
             const totalHarian =
-                Math.max(0, dewasa) + Math.max(0, anak);
+                kuotaValid ? kuota : 0;
 
             const totalJadwal =
                 totalHarian * hariDipilih.length;
 
             document.getElementById(
                 'ringkasanJumlahHari'
-            ).textContent = hariDipilih.length + ' hari';
+            ).textContent =
+                hariDipilih.length + ' hari';
 
             document.getElementById(
                 'ringkasanHari'
             ).textContent = hariDipilih.length
+
                 ? hariDipilih.join(', ')
+
                 : 'Belum dipilih';
 
             document.getElementById(
                 'ringkasanJam'
             ).textContent =
+
                 jamBuka.value && jamTutup.value
-                    ? jamBuka.value + ' – '
-                        + jamTutup.value + ' WIB'
+
+                    ? jamBuka.value
+                        + ' – '
+                        + jamTutup.value
+                        + ' WIB'
+
                     : '—';
-
-            document.getElementById(
-                'ringkasanDewasa'
-            ).textContent =
-                formatAngka.format(Math.max(0, dewasa))
-                + ' tiket';
-
-            document.getElementById(
-                'ringkasanAnak'
-            ).textContent =
-                formatAngka.format(Math.max(0, anak))
-                + ' tiket';
 
             document.getElementById(
                 'ringkasanHarian'
             ).textContent =
-                formatAngka.format(totalHarian) + ' tiket';
+
+                formatAngka.format(totalHarian)
+                + ' tiket';
 
             document.getElementById(
                 'ringkasanTotal'
             ).textContent =
-                formatAngka.format(totalJadwal) + ' tiket';
+
+                formatAngka.format(totalJadwal)
+                + ' tiket';
 
             const jamLengkap =
                 jamBuka.value !== ''
@@ -1193,20 +1386,6 @@
                 jamLengkap
                 && jamTutup.value > jamBuka.value;
 
-            const kuotaLengkap =
-                kuotaDewasa.value !== ''
-                && kuotaAnak.value !== '';
-
-            const kuotaValid =
-                kuotaLengkap
-                && Number.isInteger(dewasa)
-                && Number.isInteger(anak)
-                && dewasa >= 0
-                && anak >= 0
-                && dewasa <= 1000000
-                && anak <= 1000000
-                && dewasa + anak > 0;
-
             pesanJam.classList.toggle(
                 'd-none',
                 !jamLengkap || jamValid
@@ -1214,23 +1393,30 @@
 
             pesanKuota.classList.toggle(
                 'd-none',
-                !kuotaLengkap || dewasa + anak > 0
+                !kuotaLengkap || kuotaValid
             );
 
             jamTutup.setCustomValidity(
+
                 jamLengkap && !jamValid
+
                     ? 'Jam tutup harus lebih besar dari jam buka.'
+
                     : ''
             );
 
-            kuotaDewasa.setCustomValidity(
-                kuotaLengkap && dewasa + anak <= 0
-                    ? 'Minimal salah satu kuota harus lebih dari nol.'
+            kuotaTiket.setCustomValidity(
+
+                kuotaLengkap && !kuotaValid
+
+                    ? 'Kuota tiket harus berupa bilangan bulat antara 1 sampai 1.000.000.'
+
                     : ''
             );
 
             btnSimpan.disabled =
-                hariDipilih.length === 0
+                !periodeValid
+                || hariDipilih.length === 0
                 || !jamValid
                 || !kuotaValid
                 || !form.checkValidity();
@@ -1244,14 +1430,15 @@
                 'change',
                 perbaruiRingkasan
             );
-
         });
 
         [
+            mulai,
+            akhir,
             jamBuka,
             jamTutup,
-            kuotaDewasa,
-            kuotaAnak
+            kuotaTiket
+
         ].forEach(function (field) {
 
             field.addEventListener(
@@ -1263,7 +1450,6 @@
                 'change',
                 perbaruiRingkasan
             );
-
         });
 
         form.addEventListener('submit', function (event) {
@@ -1282,7 +1468,6 @@
             btnSimpan.innerHTML =
                 '<span class="spinner-border spinner-border-sm">'
                 + '</span> Menyimpan Jadwal...';
-
         });
 
         perbaruiRingkasan();

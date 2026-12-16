@@ -23,23 +23,29 @@ class M_JadwalTiket extends Model
         'Minggu',
     ];
 
-    protected $fillable = [
-        'id_tiket_destinasi',
-        'hari_operasional',
-        'jam_buka',
-        'jam_tutup',
-        'kuota_dewasa',
-        'kuota_anak',
-    ];
+    
+protected $fillable = [
+    'id_tiket_destinasi',
+    'hari_operasional',
+    'tanggal_mulai',
+    'tanggal_berakhir',
+    'jam_buka',
+    'jam_tutup',
+    'kuota_dewasa',
+    'kuota_anak',
+];
 
-    protected function casts(): array
-    {
-        return [
-            'kuota_dewasa' => 'integer',
-            'kuota_anak' => 'integer',
-            'deleted_at' => 'datetime',
-        ];
-    }
+protected function casts(): array
+{
+    return [
+        'tanggal_mulai' => 'date',
+        'tanggal_berakhir' => 'date',
+        'kuota_dewasa' => 'integer',
+        'kuota_anak' => 'integer',
+        'deleted_at' => 'datetime',
+    ];
+}
+
 
     // Relasi dengan tiket destinasi UC-03
     public function tiketDestinasi()
