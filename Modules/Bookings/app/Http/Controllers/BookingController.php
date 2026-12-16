@@ -25,7 +25,7 @@ class BookingController extends Controller
             isset($data['coupon_id']) ? (int) $data['coupon_id'] : null,
         );
 
-        return redirect()->route('payments.show', $booking)->with('status', 'Pemesanan dibuat. Selesaikan simulasi pembayaran untuk mengonfirmasi kuota.');
+        return redirect()->route('payments.show', $booking)->with('status', 'Pemesanan dibuat. Selesaikan pembayaran untuk mengonfirmasi kuota.');
     }
 
     public function destination(Request $request, DestinationTicket $product, BookingService $service)

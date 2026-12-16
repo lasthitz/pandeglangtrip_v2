@@ -38,10 +38,10 @@
                 <div class="progress-bar bg-success" role="progressbar" style="width: {{ $quotaPercent }}%;" aria-valuenow="{{ $quotaPercent }}" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
             @if(!auth()->check())
-                <a href="{{ route('login') }}" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Masuk untuk Klaim</a>
+                <a href="{{ route('login') }}" class="btn btn-primary w-100"><i class="bi bi-ticket-perforated me-1"></i>Klaim</a>
             @elseif(auth()->user()->role === 'wisatawan')
                 @if($isClaimed)
-                    <span class="btn btn-success disabled w-100"><i class="bi bi-check-circle me-1"></i>Sudah Diklaim · Siap Dipakai</span>
+                    <span class="btn btn-success disabled w-100"><i class="bi bi-check-circle me-1"></i>Diklaim</span>
                 @elseif($isUsed)
                     <span class="btn btn-light border disabled w-100">Sudah Digunakan</span>
                 @elseif(!$coupon->isClaimable())
@@ -49,7 +49,7 @@
                 @else
                     <form method="POST" action="{{ route('deals.claim', $coupon) }}">
                         @csrf
-                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-ticket-perforated me-1"></i>Klaim Kupon</button>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-ticket-perforated me-1"></i>Klaim</button>
                     </form>
                 @endif
             @else

@@ -32,7 +32,7 @@
 @if($kind==='destinations')
     <div class="alert alert-light border d-flex gap-3 align-items-start mb-4">
         <i class="bi bi-stars text-success fs-5"></i>
-        <div><strong>Rekomendasi Content-Based Filtering</strong><div class="small text-secondary">{{ ($hasPreferences ?? false) ? 'Kata kunci diproses dengan stemming, lalu destinasi diurutkan memakai TF-IDF dan Cosine Similarity berdasarkan nama, kategori, lokasi, harga relatif, deskripsi, serta aktivitas/fasilitas.' : 'Masukkan kata kunci atau pilih minat. Sistem membandingkannya dengan nama, kategori, lokasi, harga relatif, deskripsi, dan aktivitas/fasilitas destinasi.' }}</div></div>
+        <div><strong>Rekomendasi untuk Anda</strong><div class="small text-secondary">{{ ($hasPreferences ?? false) ? 'Destinasi diurutkan sesuai kata kunci dan minat perjalanan yang Anda pilih.' : 'Masukkan kata kunci atau pilih minat untuk menemukan destinasi yang paling sesuai.' }}</div></div>
     </div>
 @endif
 <p id="{{ ($hasPreferences ?? false) ? 'cbf-ranked-summary' : 'catalog-summary' }}" class="small text-secondary mb-4">{{ $products->total() }} pilihan untuk perjalanan Anda{{ ($hasPreferences ?? false) ? ' · diurutkan berdasarkan kecocokan' : '' }}</p>

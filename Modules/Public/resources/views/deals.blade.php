@@ -4,7 +4,7 @@
 <div class="catalog-header mb-4">
     <span class="eyebrow">DEALS &amp; PROMO PANDEGLANG</span>
     <h1>Klaim kupon hemat sebelum memesan</h1>
-    <p class="text-secondary">Pilih kupon promo aktif, periksa syarat minimal transaksi dan kanal pembayarannya, lalu klaim sebelum kuota habis.</p>
+    <p class="text-secondary">Klaim kupon promo aktif untuk potongan harga saat memesan perjalanan Anda.</p>
 </div>
 
 @if($activeUser && $activeUser->isWisatawan() && $activeUser->coupon_status === 'CLAIMED' && $activeUser->claimedCoupon)
@@ -38,8 +38,8 @@
         <div class="col-md-3">
             <label class="visually-hidden" for="deals-applies-to">Berlaku untuk</label>
             <select class="form-select" id="deals-applies-to" name="applies_to">
-                <option value="">Semua Layanan</option>
-                <option value="ALL" @selected(request('applies_to') === 'ALL')>Semua Produk (ALL)</option>
+                <option value="">Semua</option>
+                <option value="ALL" @selected(request('applies_to') === 'ALL')>Semua Layanan</option>
                 <option value="DESTINATION" @selected(request('applies_to') === 'DESTINATION')>Tiket Destinasi</option>
                 <option value="TOUR" @selected(request('applies_to') === 'TOUR')>Paket Tur</option>
             </select>

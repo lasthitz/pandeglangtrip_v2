@@ -31,7 +31,7 @@ class PaymentController extends Controller
         $data = $request->validate(['payment_method' => ['required', Rule::in(Payment::METHODS)]]);
         $service->confirm($request->user(), $booking, $data['payment_method']);
 
-        return redirect()->route('payments.success', $booking)->with('status', 'Simulasi pembayaran berhasil. Kuota perjalanan Anda telah dikonfirmasi.');
+        return redirect()->route('payments.success', $booking)->with('status', 'Pembayaran berhasil. Kuota perjalanan Anda telah dikonfirmasi.');
     }
 
     public function success(Request $request, Booking $booking)

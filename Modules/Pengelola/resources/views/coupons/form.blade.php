@@ -17,7 +17,7 @@
                 <small class="text-secondary">Huruf kapital, angka, tanda hubung atau garis bawah.</small>
             </div>
             <div class="col-md-8">
-                <label for="title" class="form-label">Judul Promo / Deals</label>
+                <label for="title" class="form-label">Judul Promo</label>
                 <input id="title" name="title" type="text" maxlength="255" class="form-control" value="{{ old('title', $coupon->title) }}" placeholder="Contoh: Diskon OVO Rp 50.000 Min. Transaksi Rp 500.000" required>
             </div>
 
@@ -46,7 +46,7 @@
                 <select id="payment_method" name="payment_method" class="form-select">
                     <option value="">Semua Metode Pembayaran</option>
                     @foreach($paymentMethods as $method)
-                        <option value="{{ $method }}" @selected(old('payment_method', $coupon->payment_method) === $method)>Khusus {{ $method }}</option>
+                        <option value="{{ $method }}" @selected(old('payment_method', $coupon->payment_method) === $method)>Khusus {{ str_replace('_', ' ', $method) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -76,7 +76,7 @@
             </div>
 
             <div class="col-md-8">
-                <label for="terms" class="form-label">Syarat & Ketentuan (S&K)</label>
+                <label for="terms" class="form-label">Syarat & Ketentuan</label>
                 <textarea id="terms" name="terms" rows="3" maxlength="2000" class="form-control" placeholder="Jelaskan syarat dan ketentuan penggunaan kupon untuk wisatawan...">{{ old('terms', $coupon->terms) }}</textarea>
             </div>
             <div class="col-md-4">

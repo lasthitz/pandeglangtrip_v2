@@ -156,7 +156,7 @@
         <h2 class="mt-2">Jelajahi Pandeglang Lebih Praktis di Ponsel Anda</h2>
         <p class="text-white-50 mb-3">Akses katalog rekomendasi destinasi berbasis minat, klaim kupon Deals, pesan tiket, hingga simpan E-Ticket PDF langsung di layar utama HP Anda.</p>
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white"><i class="bi bi-stars me-1 text-warning"></i>Rekomendasi CBF</span>
+            <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white"><i class="bi bi-stars me-1 text-warning"></i>Rekomendasi Cerdas</span>
             <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white"><i class="bi bi-ticket-perforated me-1 text-warning"></i>Klaim Deals</span>
             <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white"><i class="bi bi-file-earmark-pdf me-1 text-warning"></i>E-Ticket PDF</span>
         </div>

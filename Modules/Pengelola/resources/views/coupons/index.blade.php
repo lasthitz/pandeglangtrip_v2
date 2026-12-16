@@ -88,7 +88,7 @@
                         <td>
                             <small class="d-block">Min. transaksi: <strong>Rp {{ number_format($coupon->min_transaction, 0, ',', '.') }}</strong></small>
                             <small class="d-block text-secondary">
-                                Kanal: <strong>{{ $coupon->payment_method ?: 'Semua Metode' }}</strong>
+                                Kanal: <strong>{{ $coupon->payment_method ? str_replace('_', ' ', $coupon->payment_method) : 'Semua Metode' }}</strong>
                             </small>
                         </td>
                         <td class="text-nowrap">

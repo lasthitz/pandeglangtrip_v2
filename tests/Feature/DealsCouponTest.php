@@ -243,7 +243,7 @@ class DealsCouponTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('OVO50K')
-            ->assertSee('Masuk untuk Klaim')
+            ->assertSee('Klaim')
             ->assertSee('Unduh App')
             ->assertSee('/mobile');
 
