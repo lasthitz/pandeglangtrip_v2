@@ -421,8 +421,236 @@
 
         @endif
 
-        {{-- Cerita Wisatawan Bawaan Kelompok --}}
-        <section class="card p-4">
+        
+{{-- UC-05 — Ulasan Wisata Destinasi --}}
+
+@if($kind === 'destinations')
+
+    @php
+        $jumlahUlasan = 0;
+        $totalNilaiRating = 0;
+
+        for ($bintang = 1; $bintang <= 5; $bintang++) {
+
+            $jumlahRating = (int) data_get(
+                $statistikRating,
+                'rating_' . $bintang,
+                0
+            );
+
+            $jumlahUlasan += $jumlahRating;
+
+            $totalNilaiRating +=
+                $bintang * $jumlahRating;
+        }
+
+        $rataRataRating = $jumlahUlasan > 0
+            ? $totalNilaiRating / $jumlahUlasan
+            : 0;
+    @endphp
+
+    <section class="card p-3 p-md-4">
+
+        {{-- JUDUL ULASAN --}}
+
+        <span class="eyebrow">
+            CERITA PERJALANAN
+        </span>
+
+        <h2 class="h4 mt-2 mb-2"
+            style="color: #174C3C;">
+
+            Ulasan wisatawan
+
+        </h2>
+
+        <p class="small text-secondary mb-4">
+
+            Kenali destinasi melalui pengalaman
+            wisatawan yang telah berkunjung.
+
+        </p>
+
+        {{-- RINGKASAN STATISTIK RATING --}}
+
+        <div class="rounded-3 p-3 p-md-4 mb-4"
+             style="background: #F5F8F5;
+                    border: 1px solid #E5EBE7;">
+
+            <div class="d-flex flex-wrap
+                        align-items-center gap-3">
+
+                <div class="display-5 fw-bold"
+                     style="color: #174C3C;">
+
+                    {{ $jumlahUlasan > 0
+                        ? number_format(
+                            $rataRataRating,
+                            1,
+                            ',',
+                            '.'
+                        )
+                        : '–' }}
+
+                </div>
+
+                <div>
+
+                    <div class="text-warning fs-5">
+
+                        @for($i = 1; $i <= 5; $i++)
+
+                            @if($rataRataRating >= $i)
+
+                                <i class="bi bi-star-fill"></i>
+
+                            @elseif($rataRataRating >= $i - 0.5)
+
+                                <i class="bi bi-star-half"></i>
+
+                            @else
+
+                                <i class="bi bi-star"></i>
+
+                            @endif
+
+                        @endfor
+
+                    </div>
+
+                    <small class="text-secondary">
+
+                        Berdasarkan {{ $jumlahUlasan }}
+                        ulasan wisatawan
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {{-- PRATINJAU ULASAN TERBARU --}}
+
+        @forelse($daftarUlasan as $ulasan)
+
+            <article class="border-bottom pb-3 mb-3">
+
+                <div class="d-flex align-items-start
+                            gap-3">
+
+                    <div class="rounded-circle
+                                d-flex align-items-center
+                                justify-content-center
+                                flex-shrink-0"
+                         style="width: 44px;
+                                height: 44px;
+                                background: #E8F2EC;
+                                color: #176B53;">
+
+                        <i class="bi bi-person-fill fs-5"></i>
+
+                    </div>
+
+                    <div class="flex-grow-1"
+                         style="min-width: 0;">
+
+                        <div class="d-flex flex-wrap
+                                    justify-content-between
+                                    align-items-center gap-2">
+
+                            <strong>
+
+                                {{ $ulasan->pemesanan?->user?->name
+                                    ?? 'Wisatawan' }}
+
+                            </strong>
+
+                            <div class="text-warning small"
+                                 aria-label="{{ $ulasan->rating }} dari 5 bintang">
+
+                                @for($i = 1; $i <= 5; $i++)
+
+                                    <i class="bi {{ $i <= $ulasan->rating
+                                        ? 'bi-star-fill'
+                                        : 'bi-star' }}"></i>
+
+                                @endfor
+
+                            </div>
+
+                        </div>
+
+                        <small class="text-secondary">
+
+                            {{ $ulasan->created_at
+                                ->format('d M Y') }}
+
+                            @if($ulasan->updated_at
+                                ->gt($ulasan->created_at))
+
+                                · Diubah
+
+                            @endif
+
+                        </small>
+
+                        <p class="mt-2 mb-0 text-break"
+                           style="white-space: pre-wrap;">{{ \Illuminate\Support\Str::limit($ulasan->teks_ulasan, 200) }}</p>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        @empty
+
+            <div class="text-center py-4">
+
+                <i class="bi bi-chat-square-heart
+                          display-5 text-success"></i>
+
+                <h3 class="h6 mt-3">
+
+                    Belum ada ulasan wisatawan
+
+                </h3>
+
+                <p class="small text-secondary mb-0">
+
+                    Ulasan dari wisatawan yang telah
+                    berhasil melakukan pembayaran tiket destinasi
+                    akan ditampilkan di sini.
+
+                </p>
+
+            </div>
+
+        @endforelse
+
+        {{-- AKSES HALAMAN ULASAN PUBLIK --}}
+
+        <a href="{{ route(
+            'ulasan-wisata.publik',
+            $product->id
+        ) }}"
+           class="btn btn-outline-success w-100 mt-3">
+
+            Lihat semua ulasan
+
+            <i class="bi bi-arrow-right ms-2"></i>
+
+        </a>
+
+    </section>
+
+@else
+
+    {{-- Cerita Wisatawan Bawaan Kelompok --}}
+    <section class="card p-4">
+
 
             <h2 class="h4 mb-3">
 
@@ -485,6 +713,8 @@
             {{ $reviews->links() }}
 
         </section>
+
+    @endif
 
     </div>
 
