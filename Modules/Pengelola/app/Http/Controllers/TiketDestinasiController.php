@@ -248,9 +248,9 @@ class TiketDestinasiController extends Controller
             $data['is_active'] =
                 (bool) ($data['is_active'] ?? false);
 
-            // Menyimpan data menggunakan transaksi database
-            DB::transaction(function () use ($data) {
-                DestinationTicket::create($data);
+           // Menyimpan data menggunakan transaksi database
+            $destinasi = DB::transaction(function () use ($data) {
+                return DestinationTicket::create($data);
             });
 
         } catch (\Throwable $e) {
@@ -266,20 +266,42 @@ class TiketDestinasiController extends Controller
 
             report($e);
 
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Penyimpanan Draft gagal. Silakan coba kembali.'
-                );
+            report($e);
+
+// Respons khusus REST API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Penyimpanan Draft gagal. Silakan coba kembali.',
+    ], 500);
+}
+
+// Respons website tetap dipertahankan
+return back()
+    ->withInput()
+    ->with(
+        'error',
+        'Penyimpanan Draft gagal. Silakan coba kembali.'
+    );
         }
 
-        return redirect()
-            ->route('pengelola.tiket-destinasi.index')
-            ->with(
-                'success',
-                'Destinasi berhasil disimpan sebagai Draft.'
-            );
+       // Respons khusus REST API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi berhasil disimpan sebagai Draft.',
+
+        'data' => $this->formatTiketApi($destinasi),
+    ], 201);
+}
+
+// Respons website tetap dipertahankan
+return redirect()
+    ->route('pengelola.tiket-destinasi.index')
+    ->with(
+        'success',
+        'Destinasi berhasil disimpan sebagai Draft.'
+    );
     }
 
         // Menampilkan formulir perubahan destinasi atau tiket
@@ -486,14 +508,23 @@ class TiketDestinasiController extends Controller
                 throw $e;
             }
 
-            report($e);
+           report($e);
 
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Perubahan destinasi gagal disimpan.'
-                );
+        // Respons khusus REST API mobile
+        if ($request->is('api/*')) {
+            return response()->json([
+                'message' =>
+                    'Perubahan destinasi gagal disimpan.',
+            ], 500);
+        }
+
+        // Respons website tetap dipertahankan
+        return back()
+            ->withInput()
+            ->with(
+                'error',
+                'Perubahan destinasi gagal disimpan.'
+    );
         }
 
         // Menghapus media lama milik UC-03 setelah
@@ -514,6 +545,15 @@ class TiketDestinasiController extends Controller
             }
         }
 
+                // Respons khusus REST API mobile
+        if ($request->is('api/*')) {
+            return response()->json([
+                'message' =>
+                    'Perubahan berhasil disimpan.',
+            ], 200);
+        }
+
+        // Respons website tetap dipertahankan
         return redirect()
             ->route(
                 'pengelola.tiket-destinasi.index'
@@ -522,7 +562,7 @@ class TiketDestinasiController extends Controller
                 'success',
                 'Perubahan berhasil disimpan.'
             );
-    }
+            }
         // Memvalidasi jadwal operasional dan kuota harian
 private function validasiJadwalDanKuota(
     DestinationTicket $destinasi
@@ -653,7 +693,17 @@ private function validasiJadwalDanKuota(
 
         } catch (ValidationException $e) {
 
-            return back()->withErrors($e->errors());
+    // Respons validasi untuk REST API mobile
+    if ($request->is('api/*')) {
+        throw $e;
+    }
+
+    // Respons validasi website tetap dipertahankan
+    if ($request->is('api/*')) {
+    throw $e;
+    }
+
+    return back()->withErrors($e->errors());
 
         } catch (
             \Illuminate\Database\Eloquent\ModelNotFoundException $e
@@ -664,18 +714,44 @@ private function validasiJadwalDanKuota(
 
             report($e);
 
-            return back()->with(
-                'error',
-                'Publikasi destinasi gagal. Silakan coba kembali.'
-            );
+// Respons kegagalan khusus API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi gagal dinonaktifkan. Silakan coba kembali.',
+    ], 500);
+}
+
+// Respons khusus REST API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Publikasi destinasi gagal. Silakan coba kembali.',
+    ], 500);
+}
+
+// Respons website tetap dipertahankan
+return back()->with(
+    'error',
+    'Publikasi destinasi gagal. Silakan coba kembali.'
+);
         }
 
-        return redirect()
-            ->route('pengelola.tiket-destinasi.index')
-            ->with(
-                'success',
-                'Destinasi berhasil dipublikasikan.'
-            );
+        // Respons khusus REST API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi berhasil dipublikasikan.',
+    ], 200);
+}
+
+// Respons website tetap dipertahankan
+return redirect()
+    ->route('pengelola.tiket-destinasi.index')
+    ->with(
+        'success',
+        'Destinasi berhasil dipublikasikan.'
+    );
     }
         // Menonaktifkan destinasi yang dipublikasikan
     public function nonaktifkanTiketDestinasi(
@@ -734,12 +810,21 @@ private function validasiJadwalDanKuota(
             );
         }
 
-        return redirect()
-            ->route('pengelola.tiket-destinasi.index')
-            ->with(
-                'success',
-                'Destinasi berhasil dinonaktifkan.'
-            );
+        // Respons khusus API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi berhasil dinonaktifkan.',
+    ], 200);
+}
+
+// Respons website tetap dipertahankan
+return redirect()
+    ->route('pengelola.tiket-destinasi.index')
+    ->with(
+        'success',
+        'Destinasi berhasil dinonaktifkan.'
+    );
     }
 
     // Mengaktifkan kembali destinasi berstatus Nonaktif
@@ -784,7 +869,11 @@ private function validasiJadwalDanKuota(
 
         } catch (ValidationException $e) {
 
-            return back()->withErrors($e->errors());
+            if ($request->is('api/*')) {
+    throw $e;
+}
+
+return back()->withErrors($e->errors());
 
         } catch (
             \Illuminate\Database\Eloquent\ModelNotFoundException $e
@@ -795,6 +884,14 @@ private function validasiJadwalDanKuota(
 
             report($e);
 
+            // Respons kegagalan khusus API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi gagal diaktifkan kembali. Silakan coba kembali.',
+    ], 500);
+}
+
             return back()->with(
                 'error',
                 'Destinasi gagal diaktifkan kembali. '
@@ -802,12 +899,21 @@ private function validasiJadwalDanKuota(
             );
         }
 
-        return redirect()
-            ->route('pengelola.tiket-destinasi.index')
-            ->with(
-                'success',
-                'Destinasi berhasil diaktifkan kembali.'
-            );
+        // Respons khusus API mobile
+if ($request->is('api/*')) {
+    return response()->json([
+        'message' =>
+            'Destinasi berhasil diaktifkan kembali.',
+    ], 200);
+}
+
+// Respons website tetap dipertahankan
+return redirect()
+    ->route('pengelola.tiket-destinasi.index')
+    ->with(
+        'success',
+        'Destinasi berhasil diaktifkan kembali.'
+    );
     }
         // Memeriksa riwayat dan pemesanan aktif
     private function periksaRiwayatPemesanan(
@@ -884,35 +990,48 @@ private function validasiJadwalDanKuota(
 
     // Menampilkan konfirmasi dan dampak penghapusan
     public function konfirmasiPenghapusan(
-        Request $request,
-        int $idTiket
-    ) {
-        $ownerId = $this->periksaSesiAkun($request);
+    Request $request,
+    int $idTiket
+) {
+    $ownerId = $this->periksaSesiAkun($request);
 
-        $detailTiketDestinasi = $this->periksaHakAkses(
-            $idTiket,
-            $ownerId
+    $detailTiketDestinasi = $this->periksaHakAkses(
+        $idTiket,
+        $ownerId
+    );
+
+    try {
+        $jenisPenghapusan = $this->validasiPenghapusan(
+            $detailTiketDestinasi
         );
+    } catch (ValidationException $e) {
 
-        try {
-            $jenisPenghapusan = $this->validasiPenghapusan(
-                $detailTiketDestinasi
-            );
-
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->errors());
+        if ($request->is('api/*')) {
+            throw $e;
         }
 
-        return view(
-            'pengelola::tiket-destinasi.hapus',
-            compact(
-                'detailTiketDestinasi',
-                'jenisPenghapusan'
-            )
-        );
+        return back()->withErrors($e->errors());
     }
 
-    // Menghapus destinasi sesuai kondisi riwayat
+    if ($request->is('api/*')) {
+        return response()->json([
+            'message' => 'Konfirmasi penghapusan destinasi berhasil diambil.',
+            'data' => [
+                'id' => $detailTiketDestinasi->id,
+                'name' => $detailTiketDestinasi->name,
+                'jenis_penghapusan' => $jenisPenghapusan,
+            ],
+        ]);
+    }
+
+    return view(
+        'pengelola::tiket-destinasi.hapus',
+        compact(
+            'detailTiketDestinasi',
+            'jenisPenghapusan'
+        )
+    );
+}    // Menghapus destinasi sesuai kondisi riwayat
     public function hapusTiketDestinasi(
         Request $request,
         int $idTiket
@@ -982,6 +1101,12 @@ private function validasiJadwalDanKuota(
 
         } catch (ValidationException $e) {
 
+            // Respons validasi mobile
+            if ($request->is('api/*')) {
+                throw $e;
+            }
+
+            // Respons validasi website
             return back()->withErrors($e->errors());
 
         } catch (
@@ -993,10 +1118,20 @@ private function validasiJadwalDanKuota(
 
             report($e);
 
+            // Respons kegagalan mobile
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' =>
+                        'Penghapusan destinasi gagal. '
+                        . 'Silakan coba kembali.',
+                ], 500);
+            }
+
+            // Respons kegagalan website
             return back()->with(
                 'error',
                 'Penghapusan destinasi gagal. '
-                . 'Silakan coba kembali.'
+                    . 'Silakan coba kembali.'
             );
         }
 
@@ -1027,9 +1162,40 @@ private function validasiJadwalDanKuota(
                 . 'Riwayat tetap tersimpan.'
             : 'Destinasi berhasil dihapus secara permanen.';
 
+        // Respons keberhasilan mobile
+        if ($request->is('api/*')) {
+            return response()->json([
+                'message' => $pesan,
+                'jenis_penghapusan' => $jenisPenghapusan,
+            ], 200);
+        }
+
+        // Respons keberhasilan website
         return redirect()
             ->route('pengelola.tiket-destinasi.index')
             ->with('success', $pesan);
+    }
+        // REST API akses media destinasi untuk mobile
+    public function apiMediaTiketDestinasi(
+        Request $request,
+        int $idTiket,
+        string $jenis
+    ) {
+        // Memeriksa autentikasi pengelola
+        $ownerId = $this->periksaSesiAkun($request);
+
+        // Memastikan destinasi milik pengelola
+        $this->periksaHakAkses(
+            $idTiket,
+            $ownerId
+        );
+
+        // Menggunakan mekanisme akses media website
+        return $this->tampilkanMedia(
+            $request,
+            $idTiket,
+            $jenis
+        );
     }
         // Mengatur hak akses foto dan video destinasi
     public function tampilkanMedia(
@@ -1100,5 +1266,109 @@ return response()->file(
     ]
 );
 
+    }
+        // ==================================================
+    // REST API KELOLA TIKET DESTINASI MOBILE
+    // ==================================================
+
+    // Mengambil daftar tiket destinasi untuk mobile
+    public function apiDaftarTiketDestinasi(
+        Request $request
+    ) {
+        $data = $this->ambilDaftarTiketDestinasi(
+            $request
+        )->getData();
+
+        $daftar = $data['daftarTiketDestinasi'];
+
+        return response()->json([
+            'message' =>
+                'Daftar tiket destinasi berhasil diambil.',
+
+            'statistik' => $data['statistik'],
+
+            'data' => $daftar->getCollection()
+                ->map(function ($tiket) {
+                    return $this->formatTiketApi($tiket);
+                })
+                ->values(),
+
+            'pagination' => [
+                'current_page' => $daftar->currentPage(),
+                'last_page' => $daftar->lastPage(),
+                'per_page' => $daftar->perPage(),
+                'total' => $daftar->total(),
+                'has_more_pages' => $daftar->hasMorePages(),
+            ],
+        ]);
+    }
+
+    // Mengambil detail tiket destinasi untuk mobile
+    public function apiDetailTiketDestinasi(
+        Request $request,
+        int $idTiket
+    ) {
+        $data = $this->ambilDetailTiketDestinasi(
+            $request,
+            $idTiket
+        )->getData();
+
+        $tiket = $data['detailTiketDestinasi'];
+
+        return response()->json([
+            'message' =>
+                'Detail tiket destinasi berhasil diambil.',
+
+            'data' => $this->formatTiketApi($tiket),
+        ]);
+    }
+
+    // Menyusun data yang diperlukan aplikasi mobile
+    private function formatTiketApi(
+        DestinationTicket $tiket
+    ): array {
+        return [
+            'id' => $tiket->id,
+
+            'name' => $tiket->name,
+
+            'kategori' => $tiket->kategori,
+
+            'description' => $tiket->description,
+
+            'location' => $tiket->location,
+
+            'fasilitas' => $tiket->fasilitas,
+
+            'ketentuan_umum' => $tiket->ketentuan_umum,
+
+            'price' => $tiket->price,
+
+            'ketentuan_tiket' => $tiket->ketentuan_tiket,
+
+            'is_active' => (bool) $tiket->is_active,
+
+            'status_publikasi' =>
+                $tiket->status_publikasi,
+
+            'has_foto' => filled($tiket->image_path),
+
+            'has_video' => filled($tiket->video_path),
+
+            'schedules_count' =>
+                $tiket->schedules_count,
+
+            'bookings_count' =>
+                $tiket->bookings_count,
+
+            'reviews_count' =>
+                $tiket->reviews_count,
+
+            'created_at' =>
+                $tiket->created_at?->toIso8601String(),
+
+            'updated_at' =>
+                $tiket->updated_at?->toIso8601String(),
+        ];
     }
 }

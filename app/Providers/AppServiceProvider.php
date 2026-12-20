@@ -19,7 +19,13 @@ class AppServiceProvider extends ServiceProvider
         if (config('database.default') !== 'mysql' || config('database.connections.mysql.database') !== 'pandeglangtrip_v2') {
             throw new \RuntimeException('PandeglangTrip requires MySQL database pandeglangtrip_v2.');
         }
-        Relation::enforceMorphMap(['destination' => DestinationTicket::class, 'tour' => TourPackage::class, 'destination_schedule' => DestinationTicketSchedule::class, 'tour_schedule' => TourSchedule::class]);
+       Relation::enforceMorphMap([
+    'destination' => DestinationTicket::class,
+    'tour' => TourPackage::class,
+    'destination_schedule' => DestinationTicketSchedule::class,
+    'tour_schedule' => TourSchedule::class,
+    \App\Models\User::class => \App\Models\User::class,
+]);
         Paginator::useBootstrapFive();
     }
 }

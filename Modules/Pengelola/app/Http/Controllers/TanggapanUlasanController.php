@@ -803,6 +803,13 @@ class TanggapanUlasanController extends Controller
             ]);
         });
 
+        if ($request->is('api/pengelola/tanggapan-ulasan/*')) {
+            return response()->json([
+                'message' => 'Tanggapan berhasil dikirim.',
+                'id_ulasan' => $idUlasan,
+            ]);
+        }
+
         return redirect()
             ->route(
                 'pengelola.tanggapan-ulasan.detail',
@@ -918,6 +925,13 @@ class TanggapanUlasanController extends Controller
                 ]);
             }
         });
+
+        if ($request->is('api/pengelola/tanggapan-ulasan/*')) {
+            return response()->json([
+                'message' => 'Perubahan tanggapan berhasil disimpan.',
+                'id_ulasan' => $idUlasan,
+            ]);
+        }
 
         return redirect()
             ->route(
@@ -1094,6 +1108,13 @@ class TanggapanUlasanController extends Controller
             }
         });
 
+        if ($request->is('api/pengelola/tanggapan-ulasan/*')) {
+            return response()->json([
+                'message' => 'Tanggapan berhasil dihapus.',
+                'id_ulasan' => $idUlasan,
+            ]);
+        }
+
         return redirect()
             ->route(
                 'pengelola.tanggapan-ulasan.detail',
@@ -1194,6 +1215,13 @@ class TanggapanUlasanController extends Controller
                 'teks_pesan' => $teks,
             ]);
         });
+
+        if ($request->is('api/pengelola/tanggapan-ulasan/*')) {
+            return response()->json([
+                'message' => 'Balasan berhasil dikirim.',
+                'id_ulasan' => $idUlasan,
+            ]);
+        }
 
         return redirect()
             ->route(

@@ -171,4 +171,17 @@ class DashboardTiketController extends Controller
             )
         );
     }
+
+    // REST API Dashboard Pengelola untuk mobile
+    public function api(Request $request)
+    {
+        $data = $this->__invoke($request)->getData();
+
+        return response()->json([
+            'statistik' => $data['statistik'],
+            'grafik_penjualan' => $data['grafikPenjualan'],
+            'ringkasan_jadwal' => $data['ringkasanJadwal'],
+            'ringkasan_ulasan' => $data['ringkasanUlasan'],
+        ]);
+    }
 }

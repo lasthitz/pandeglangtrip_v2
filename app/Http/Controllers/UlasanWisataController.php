@@ -431,12 +431,20 @@ class UlasanWisataController extends Controller
 
             report($e);
 
+            if (request()->is('api/ulasan-wisata/*')) {
+                return response()->json(['message' => 'Ulasan gagal disimpan. Silakan coba kembali.'], 500);
+            }
+
             return back()
                 ->withInput()
                 ->withErrors([
                     'ulasan' =>
                         'Ulasan gagal disimpan. Silakan coba kembali.',
                 ]);
+        }
+
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => 'Ulasan wisata berhasil disimpan.', 'id_ulasan' => $idUlasanBaru], 201);
         }
 
         return back()->with(
@@ -1000,6 +1008,10 @@ class UlasanWisataController extends Controller
 
             report($e);
 
+            if (request()->is('api/ulasan-wisata/*')) {
+                return response()->json(['message' => 'Perubahan ulasan gagal disimpan.'], 500);
+            }
+
             return back()
                 ->withInput()
                 ->withErrors([
@@ -1031,10 +1043,18 @@ class UlasanWisataController extends Controller
 
         if (!$adaPerubahan) {
 
+            if (request()->is('api/ulasan-wisata/*')) {
+                return response()->json(['message' => 'Tidak terdapat perubahan pada ulasan.']);
+            }
+
             return back()->with(
                 'success',
                 'Tidak terdapat perubahan pada ulasan.'
             );
+        }
+
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => 'Ulasan wisata berhasil diperbarui.']);
         }
 
         return back()->with(
@@ -1232,6 +1252,10 @@ class UlasanWisataController extends Controller
 
             report($e);
 
+            if (request()->is('api/ulasan-wisata/*')) {
+                return response()->json(['message' => 'Ulasan gagal dihapus. Silakan coba kembali.'], 500);
+            }
+
             return back()->withErrors([
                 'ulasan' =>
                     'Ulasan gagal dihapus. Silakan coba kembali.',
@@ -1266,6 +1290,10 @@ class UlasanWisataController extends Controller
         $pesan = $metodePenghapusan === 'soft_delete'
             ? 'Ulasan berhasil dihapus dan disimpan sebagai histori.'
             : 'Ulasan berhasil dihapus secara permanen.';
+
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => $pesan, 'metode_penghapusan' => $metodePenghapusan]);
+        }
 
         return redirect()
             ->route(
@@ -1405,6 +1433,10 @@ class UlasanWisataController extends Controller
             ]);
         });
 
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => 'Balasan berhasil dikirim.'], 201);
+        }
+
         return back()->with(
             'success',
             'Balasan berhasil dikirim.'
@@ -1501,6 +1533,10 @@ class UlasanWisataController extends Controller
             }
         );
 
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => $adaPerubahan ? 'Balasan berhasil diperbarui.' : 'Tidak terdapat perubahan pada balasan.']);
+        }
+
         return back()->with(
             'success',
             $adaPerubahan
@@ -1581,6 +1617,10 @@ class UlasanWisataController extends Controller
             $metodePenghapusan === 'soft_delete'
             ? 'Balasan berhasil dihapus dan disimpan sebagai histori.'
             : 'Balasan berhasil dihapus secara permanen.';
+
+        if (request()->is('api/ulasan-wisata/*')) {
+            return response()->json(['message' => $pesanBerhasil, 'metode_penghapusan' => $metodePenghapusan]);
+        }
 
         return redirect()
             ->route(

@@ -556,6 +556,12 @@ class JadwalTiketController extends Controller
 
         }, 3);
 
+        if ($request->is('api/pengelola/jadwal-tiket/*')) {
+            return response()->json([
+                'message' => 'Jadwal tiket berhasil ditambahkan.',
+            ]);
+        }
+
         return redirect()
             ->route(
                 'pengelola.jadwal-tiket.jadwal',
@@ -796,6 +802,12 @@ class JadwalTiketController extends Controller
 
         }, 3);
 
+        if ($request->is('api/pengelola/jadwal-tiket/*')) {
+            return response()->json([
+                'message' => 'Jadwal tiket berhasil diperbarui.',
+            ]);
+        }
+
         return redirect()
             ->route(
                 'pengelola.jadwal-tiket.jadwal',
@@ -1033,6 +1045,12 @@ class JadwalTiketController extends Controller
             }
 
         }, 3);
+
+        if ($request->is('api/pengelola/jadwal-tiket/*')) {
+            return response()->json([
+                'message' => 'Jadwal tiket berhasil dihapus.',
+            ]);
+        }
 
         return redirect()
             ->route(
