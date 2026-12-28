@@ -16,6 +16,8 @@ class Booking extends Model
         'schedule_type',
         'schedule_id',
         'quantity',
+        'jumlah_dewasa',
+        'jumlah_anak',
         'subtotal_price',
         'discount_amount',
         'total_price',
@@ -29,6 +31,8 @@ class Booking extends Model
             'discount_amount' => 'decimal:2',
             'total_price' => 'decimal:2',
             'quantity' => 'integer',
+            'jumlah_dewasa' => 'integer',
+            'jumlah_anak' => 'integer',
         ];
     }
 

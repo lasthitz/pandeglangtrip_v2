@@ -12,6 +12,14 @@ class ReviewController extends Controller
     public function store(Request $request, Booking $booking)
     {
         abort_unless($booking->user_id === $request->user()->id, 404);
+
+        // UC-05 — Ulasan destinasi menggunakan controller khusus.
+        abort_if(
+            $booking->bookable_type === 'destination',
+            403,
+            'Silakan gunakan fitur Kelola Ulasan Wisata.'
+        );
+
         abort_unless($booking->status === 'PAID', 403);
         $data = $request->validate(['rating' => 'required|integer|between:1,5', 'comment' => 'nullable|string|max:2000']);
         DB::transaction(function () use ($request, $booking, $data) {

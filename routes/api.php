@@ -18,10 +18,14 @@ Route::get('/tours', [CatalogApiController::class, 'tours']);
 Route::get('/tours/{product}', [CatalogApiController::class, 'tourShow']);
 Route::get('/deals', [CouponApiController::class, 'index']);
 
-// Protected Tourist Routes (FK-01, FK-03, FK-04, FK-05, FK-06)
-Route::middleware(['auth:sanctum', 'role:wisatawan'])->group(function () {
+// Protected Shared Auth Routes (Wisatawan & Pengelola)
+Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/auth/me', [AuthApiController::class, 'me']);
     Route::post('/auth/logout', [AuthApiController::class, 'logout']);
+});
+
+// Protected Tourist Routes (FK-01, FK-03, FK-04, FK-05, FK-06)
+Route::middleware(['auth:sanctum', 'role:wisatawan'])->group(function () {
 
     Route::post('/deals/{coupon}/claim', [CouponApiController::class, 'claim']);
     Route::get('/my-coupon', [CouponApiController::class, 'myCoupon']);

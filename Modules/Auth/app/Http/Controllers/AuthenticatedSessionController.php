@@ -34,14 +34,22 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
-    {
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
-
-        return redirect('/');
+    
+public function destroy(Request $request): RedirectResponse
+{
+    // Logout pengelola sesuai skenario UC-02
+    if ($request->user()?->role === 'pengelola') {
+        return app(LoginController::class)->logout($request);
     }
+
+    // Logout bawaan wisatawan
+    Auth::guard('web')->logout();
+
+    $request->session()->invalidate();
+
+    $request->session()->regenerateToken();
+
+    return redirect('/');
+}
+
 }

@@ -28,6 +28,9 @@ class BookingService
             if (! $product->is_active) {
                 throw ValidationException::withMessages(['product' => 'Produk tidak aktif.']);
             }
+            if ($product instanceof DestinationTicket && ! $product->isAvailableToPublic()) {
+                throw ValidationException::withMessages(['product' => 'Destinasi belum dipublikasikan.']);
+            }
             $schedule = $product->schedules()->lockForUpdate()->findOrFail($scheduleId);
             if (! $schedule->isBookable()) {
                 throw ValidationException::withMessages(['schedule_id' => 'Jadwal tidak tersedia atau sudah lewat.']);
